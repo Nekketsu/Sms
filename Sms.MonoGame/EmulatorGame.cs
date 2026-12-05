@@ -29,6 +29,7 @@ internal sealed class EmulatorGame : Game
     private long _frameUploads;
     private bool _frameDirty;
     private bool _paused;
+    private bool _menuVisible = true;
     private bool _captureSaved;
     private bool _wasActive;
     private int _windowedWidth = 1024;
@@ -120,6 +121,10 @@ internal sealed class EmulatorGame : Game
             if (Pressed(keys, Keys.F11))
             {
                 ToggleFullscreen();
+            }
+            if (_machine is not null && Pressed(keys, Keys.F1))
+            {
+                ToggleMenu();
             }
 
             if (Pressed(keys, Keys.F5))
@@ -313,7 +318,7 @@ internal sealed class EmulatorGame : Game
         var viewport = GraphicsDevice.Viewport;
         if (_frameTexture is not null)
         {
-            var availableHeight = Math.Max(1, viewport.Height - 52);
+            var availableHeight = Math.Max(1, viewport.Height - (_menuVisible ? 52 : 0));
             var scale = Math.Min((double)viewport.Width / _frameTexture.Width,
                 (double)availableHeight / _frameTexture.Height);
             if (scale >= 1)
@@ -325,7 +330,10 @@ internal sealed class EmulatorGame : Game
             var height = Math.Max(1, (int)(_frameTexture.Height * scale));
             var destination = new Rectangle((viewport.Width - width) / 2, (availableHeight - height) / 2, width, height);
             _batch.Draw(_frameTexture, destination, XnaColor.White);
-            DrawStatus(viewport.Width, viewport.Height);
+            if (_menuVisible)
+            {
+                DrawStatus(viewport.Width, viewport.Height);
+            }
         }
         else
         {
@@ -375,11 +383,17 @@ internal sealed class EmulatorGame : Game
 
         _batch.Draw(_pixel, new Rectangle(0, height - 52, width, 52), new XnaColor(23, 31, 44));
         var state = _paused ? "PAUSED" : !IsActive && _options.SmokeFrames is null ? "UNFOCUSED - PAUSED" : "RUNNING";
-        _font.Draw(_batch, $"{(_options.IsPal ? "PAL" : "NTSC")}  {state}  FRAME {_machine?.Vdp.FrameNumber}",
-            new Vector2(12, height - 42), new XnaColor(80, 200, 255), 2);
-        _font.Draw(_batch, "F5 PAUSE   F6 FRAME   F9 RESET   F11 FULLSCREEN   ESC EXIT",
-            new Vector2(12, height - 20), new XnaColor(195, 207, 220), width >= 700 ? 2 : 1);
+        var status = $"{(_options.IsPal ? "PAL" : "NTSC")}  {state}  FRAME {_machine?.Vdp.FrameNumber}";
+        _font.Draw(_batch, status, new Vector2(12, height - 42), new XnaColor(80, 200, 255),
+            width - 24 >= status.Length * 12 ? 2 : 1);
+        const string controls = "F1 MENU   F5 PAUSE   F6 FRAME   F9 RESET   F11 FULLSCREEN   ESC EXIT";
+        var wrapControls = width - 24 < controls.Length * 6;
+        _font.Draw(_batch, wrapControls ? "F1 MENU  F5 PAUSE  F6 FRAME\nF9 RESET  F11 FULLSCREEN  ESC EXIT" : controls,
+            new Vector2(12, height - (wrapControls ? 24 : 20)), new XnaColor(195, 207, 220),
+            width - 24 >= controls.Length * 12 ? 2 : 1);
     }
+
+    private void ToggleMenu() => _menuVisible = !_menuVisible;
 
     private static string Wrap(string text, int width)
     {

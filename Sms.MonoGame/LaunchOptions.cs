@@ -19,6 +19,7 @@ internal sealed record LaunchOptions(
         P1: arrows, Z/X. P2: WASD, G/H. Gamepads: D-pad/stick, A/B.
         Enter or gamepad Start: console Pause (NMI). R: console Reset button.
         F5: pause emulation. F6: one frame. F9: restart. F11: fullscreen. Esc: exit.
+        F1: hide or show the controls bar.
         Raw joysticks require the OpenGL compatibility build. They use axes 0/1
         or hat 0, buttons 0/1, and button 7 for Pause.
         SRAM is stored in a .sav beside the ROM. Smoke tests never write SRAM.

@@ -39,6 +39,7 @@ Without a ROM, the player displays instructions. Drag a `.sms` ROM onto the wind
 | Player 2 | WASD, G and H / second controller, D-pad or left stick, A and B |
 | Console Pause, NMI | Enter / Start on either controller |
 | Console Reset button | R |
+| Show/hide the controls bar | F1 |
 | Pause/resume emulation | F5 |
 | Advance one frame and remain paused | F6 |
 | Restart the machine | F9 |
@@ -46,6 +47,8 @@ Without a ROM, the player displays instructions. Drag a `.sms` ROM onto the wind
 | Exit | Escape |
 
 Losing focus pauses emulation and releases all buttons; regaining focus resumes it unless F5 had paused it. Audio uses `DynamicSoundEffectInstance`, mono PCM16 at 44,100 Hz, with a bounded queue. Audio errors are reported; `--no-audio` skips opening the audio device.
+
+Hiding the controls bar gives the game the full window height while preserving its aspect ratio and integer scaling. Press F1 again to restore it, including while paused or in fullscreen. This only changes the display layout; emulation and controller input continue normally.
 
 Keyboard input and standard controllers through `GamePad` work with all three backends. Raw `Joystick` input is available only with `DesktopGL`. Native backends (`WindowsDX12` and `DesktopVK`) reject `--joystick` and `--joystick2` at startup with a message explaining that OpenGL is required. For devices not recognized as gamepads, select OpenGL and the joystick indexes explicitly:
 
