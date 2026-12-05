@@ -1,15 +1,7 @@
-﻿namespace Sms.Tools.Models
+namespace Sms.Tools.Models;
+
+public sealed class InstructionCollectionInfo(Instruction?[] instructions)
 {
-    public class InstructionCollectionInfo
-    {
-        public int ImplementedCount { get; }
-        public Instruction[] Instructions { get; }
-
-        public InstructionCollectionInfo(Instruction[] instructions)
-        {
-            Instructions = instructions;
-
-            ImplementedCount = Instructions.Count(i => i is { });
-        }
-    }
+    public Instruction?[] Instructions { get; } = instructions;
+    public int ImplementedCount { get; } = instructions.Count(instruction => instruction is not null);
 }

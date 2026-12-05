@@ -1,85 +1,32 @@
-﻿using Prism.Mvvm;
 using Sms.Tools.Models;
 using Sms.Tools.Services;
-using System.Diagnostics;
 
-namespace Sms.Tools.ViewModels
+namespace Sms.Tools.ViewModels;
+
+public sealed class CoverageViewModel
 {
-    public class CoverageViewModel : BindableBase
+    public Dictionary<Type, InstructionCollectionInfo> FullInstructionsByType { get; } = [];
+    public int Total { get; }
+
+    public CoverageViewModel(InstructionService instructionService)
     {
-        Type[] instructionTypes;
-        Dictionary<Type, InstructionCollectionInfo> instructionsByType;
-        Dictionary<Type, InstructionCollectionInfo> fullInstructionsByType;
-        Type instructionType;
-
-        int total;
-
-        public CoverageViewModel(InstructionService instructionService)
+        var z80 = new Z80();
+        foreach (var type in instructionService.GetInstructionTypes())
         {
-            InstructionTypes = instructionService.GetInstructionTypes();
-
-            var z80 = new Z80();
-
-            InstructionsByType = InstructionTypes
-                .Select(instructionType => new { Type = instructionType, Instructions = new InstructionCollectionInfo(instructionService.GetInstructions(instructionType, z80)) }).ToDictionary(i => i.Type, i => i.Instructions);
-
-            Total = InstructionsByType.Aggregate(0, (result, element) => result + element.Value.Instructions.Length);
-
-            FullInstructionsByType = CreateFilledInstructions(InstructionsByType);
-
-            InstructionType = InstructionTypes.FirstOrDefault();
-        }
-
-        private Dictionary<Type, InstructionCollectionInfo> CreateFilledInstructions(Dictionary<Type, InstructionCollectionInfo> instructionsByType)
-        {
-            var fullInstructionsByType = new Dictionary<Type, InstructionCollectionInfo>();
-
-            foreach (var instructions in instructionsByType)
+            var instructions = new Instruction?[256];
+            foreach (var instruction in instructionService.GetInstructions(type, z80))
             {
-                var fullInstructions = new Instruction[256];
-                foreach (var instruction in instructions.Value.Instructions)
+                if (instructions[instruction.OpCode] is not null)
                 {
-                    if (fullInstructions[instruction.OpCode] != null)
-                    {
-                        Debug.WriteLine($"{fullInstructions[instruction.OpCode].Name} - {instruction.Name} - {instruction.OpCode:X2}");
-                    }
-                    fullInstructions[instruction.OpCode] = instruction;
+                    throw new InvalidOperationException($"Duplicate opcode {type.Name}:{instruction.OpCode:X2}.");
                 }
 
-                fullInstructionsByType.Add(instructions.Key, new InstructionCollectionInfo(fullInstructions));
+                instructions[instruction.OpCode] = instruction;
             }
 
-            return fullInstructionsByType;
-        }
-
-        public Type[] InstructionTypes
-        {
-            get => instructionTypes;
-            set => SetProperty(ref instructionTypes, value);
-        }
-
-        public Dictionary<Type, InstructionCollectionInfo> InstructionsByType
-        {
-            get => instructionsByType;
-            set => SetProperty(ref instructionsByType, value);
-        }
-
-        public Dictionary<Type, InstructionCollectionInfo> FullInstructionsByType
-        {
-            get => fullInstructionsByType;
-            set => SetProperty(ref fullInstructionsByType, value);
-        }
-
-        public Type InstructionType
-        {
-            get => instructionType;
-            set => SetProperty(ref instructionType, value);
-        }
-
-        public int Total
-        {
-            get => total;
-            set => SetProperty(ref total, value);
+            var info = new InstructionCollectionInfo(instructions);
+            FullInstructionsByType.Add(type, info);
+            Total += info.ImplementedCount;
         }
     }
 }

@@ -1,8 +1,3 @@
-﻿namespace Sms.Tools.Models
-{
-    public class Instruction
-    {
-        public string Name { get; set; }
-        public byte OpCode { get; set; }
-    }
-}
+namespace Sms.Tools.Models;
+
+public sealed record Instruction(string Name, byte OpCode);

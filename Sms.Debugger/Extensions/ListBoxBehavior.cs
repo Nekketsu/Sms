@@ -1,43 +1,70 @@
-﻿using System.Windows;
+using System.Windows;
+using System.Windows.Controls;
 
-namespace Sms.Debugger.Extensions
+namespace Sms.Debugger.Extensions;
+
+public static class ListBoxBehavior
 {
-    /// <summary>
-    /// ListBox AutoScroll attached properties
-    /// </summary>
-    public static class ListBoxBehavior
+    public static readonly DependencyProperty AutoScrollProperty = DependencyProperty.RegisterAttached(
+        "AutoScroll", typeof(bool), typeof(ListBoxBehavior), new PropertyMetadata(false, AutoScrollChanged));
+
+    private static readonly DependencyProperty AutoScrollHandlerProperty = DependencyProperty.RegisterAttached(
+        "AutoScrollHandler", typeof(AutoScrollHandler), typeof(ListBoxBehavior));
+
+    public static bool GetAutoScroll(ListBox instance) => (bool)instance.GetValue(AutoScrollProperty);
+
+    public static void SetAutoScroll(ListBox instance, bool value) => instance.SetValue(AutoScrollProperty, value);
+
+    private static void AutoScrollChanged(DependencyObject target, DependencyPropertyChangedEventArgs e)
     {
-        public static readonly DependencyProperty AutoScrollProperty = DependencyProperty.RegisterAttached(
-            "AutoScroll",
-            typeof(bool),
-            typeof(System.Windows.Controls.ListBox),
-            new PropertyMetadata(false));
-
-        public static readonly DependencyProperty AutoScrollHandlerProperty =
-            DependencyProperty.RegisterAttached(
-                "AutoScrollHandler",
-                typeof(AutoScrollHandler),
-                typeof(System.Windows.Controls.ListBox));
-
-        public static bool GetAutoScroll(System.Windows.Controls.ListBox instance)
+        if (target is not ListBox listBox)
         {
-            return (bool)instance.GetValue(AutoScrollProperty);
+            return;
         }
-
-        public static void SetAutoScroll(System.Windows.Controls.ListBox instance, bool value)
+        listBox.Loaded -= Loaded;
+        listBox.Unloaded -= Unloaded;
+        Detach(listBox);
+        if ((bool)e.NewValue)
         {
-            AutoScrollHandler OldHandler = (AutoScrollHandler)instance.GetValue(AutoScrollHandlerProperty);
-            if (OldHandler != null)
+            listBox.Loaded += Loaded;
+            listBox.Unloaded += Unloaded;
+            if (listBox.IsLoaded)
             {
-                OldHandler.Dispose();
-                instance.SetValue(AutoScrollHandlerProperty, null);
+                Attach(listBox);
             }
+        }
+    }
 
-            instance.SetValue(AutoScrollProperty, value);
-            if (value)
-            {
-                instance.SetValue(AutoScrollHandlerProperty, new AutoScrollHandler(instance));
-            }
+    private static void Loaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is ListBox listBox && GetAutoScroll(listBox))
+        {
+            Attach(listBox);
+        }
+    }
+
+    private static void Unloaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is ListBox listBox)
+        {
+            Detach(listBox);
+        }
+    }
+
+    private static void Attach(ListBox listBox)
+    {
+        if (listBox.GetValue(AutoScrollHandlerProperty) is null)
+        {
+            listBox.SetValue(AutoScrollHandlerProperty, new AutoScrollHandler(listBox));
+        }
+    }
+
+    private static void Detach(ListBox listBox)
+    {
+        if (listBox.GetValue(AutoScrollHandlerProperty) is AutoScrollHandler handler)
+        {
+            handler.Dispose();
+            listBox.ClearValue(AutoScrollHandlerProperty);
         }
     }
 }

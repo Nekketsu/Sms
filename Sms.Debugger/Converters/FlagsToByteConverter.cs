@@ -1,26 +1,18 @@
-﻿using Sms.Cpu;
-using System;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
+using Sms.Cpu;
 
-namespace Sms.Debugger.Converters
+namespace Sms.Debugger.Converters;
+
+public sealed class FlagsToByteConverter : IValueConverter
 {
-    public class FlagsToByteConverter : IValueConverter
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => value switch
     {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            if (value is Registers.Flags flags)
-            {
-                return (byte)flags;
-            }
+        Registers.Flags flags => (byte)flags,
+        byte flags => flags, // FShadow is stored as a byte in the CPU core.
+        _ => DependencyProperty.UnsetValue
+    };
 
-            return DependencyProperty.UnsetValue;
-        }
-
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            throw new NotImplementedException();
-        }
-    }
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => Binding.DoNothing;
 }

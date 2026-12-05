@@ -1,73 +1,82 @@
-﻿using System;
 using System.Collections;
 using System.Collections.Specialized;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Data;
 
-namespace Sms.Debugger.Extensions
+namespace Sms.Debugger.Extensions;
+
+/// <summary>Tracks an ItemsSource and detaches its notifications when disposed.</summary>
+public sealed class AutoScrollHandler : DependencyObject, IDisposable
 {
-    /// <summary>
-    /// Handle auto scroll functionality
-    /// </summary>
-    public class AutoScrollHandler : DependencyObject, IDisposable
+    public static readonly DependencyProperty ItemsSourceProperty = DependencyProperty.Register(
+        nameof(ItemsSource), typeof(IEnumerable), typeof(AutoScrollHandler),
+        new PropertyMetadata(null, ItemsSourcePropertyChanged));
+
+    private readonly ListBox _target;
+    private INotifyCollectionChanged? _collection;
+    private bool _disposed;
+
+    public AutoScrollHandler(ListBox target)
     {
-        public static readonly DependencyProperty ItemsSourceProperty = DependencyProperty.Register(
-            "ItemsSource",
-            typeof(IEnumerable),
-            typeof(AutoScrollHandler),
-            new FrameworkPropertyMetadata(
-                null,
-                FrameworkPropertyMetadataOptions.None,
-                ItemsSourcePropertyChanged));
+        _target = target ?? throw new ArgumentNullException(nameof(target));
+        BindingOperations.SetBinding(this, ItemsSourceProperty,
+            new Binding(nameof(ListBox.ItemsSource)) { Source = _target });
+    }
 
-        private System.Windows.Controls.ListBox target;
+    public IEnumerable? ItemsSource
+    {
+        get => (IEnumerable?)GetValue(ItemsSourceProperty);
+        set => SetValue(ItemsSourceProperty, value);
+    }
 
-        public AutoScrollHandler(System.Windows.Controls.ListBox target)
+    public void Dispose()
+    {
+        if (_disposed)
         {
-            this.target = target;
-            var binding = new Binding("ItemsSource") { Source = this.target };
-            BindingOperations.SetBinding(this, ItemsSourceProperty, binding);
+            return;
         }
+        _disposed = true;
+        SetCollection(null);
+        BindingOperations.ClearBinding(this, ItemsSourceProperty);
+    }
 
-        public void Dispose()
+    private static void ItemsSourcePropertyChanged(DependencyObject target, DependencyPropertyChangedEventArgs e)
+    {
+        var handler = (AutoScrollHandler)target;
+        if (!handler._disposed)
         {
-            BindingOperations.ClearBinding(this, ItemsSourceProperty);
+            handler.SetCollection(e.NewValue as INotifyCollectionChanged);
+            handler.ScrollToLastItem();
         }
+    }
 
-        public IEnumerable ItemsSource
+    private void SetCollection(INotifyCollectionChanged? collection)
+    {
+        if (_collection is not null)
         {
-            get { return (IEnumerable)GetValue(ItemsSourceProperty); }
-            set { this.SetValue(ItemsSourceProperty, value); }
+            _collection.CollectionChanged -= CollectionChanged;
         }
-
-        private static void ItemsSourcePropertyChanged(DependencyObject o, DependencyPropertyChangedEventArgs e)
+        _collection = collection;
+        if (_collection is not null)
         {
-            ((AutoScrollHandler)o).ItemsSourceChanged((IEnumerable)e.OldValue, (IEnumerable)e.NewValue);
+            _collection.CollectionChanged += CollectionChanged;
         }
+    }
 
-        private void ItemsSourceChanged(IEnumerable oldValue, IEnumerable newValue)
+    private void CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e.Action is NotifyCollectionChangedAction.Add or NotifyCollectionChangedAction.Reset)
         {
-            var collection = oldValue as INotifyCollectionChanged;
-            if (collection != null)
-            {
-                collection.CollectionChanged -= this.CollectionChangedEventHandler;
-            }
-
-            collection = newValue as INotifyCollectionChanged;
-            if (collection != null)
-            {
-                collection.CollectionChanged += this.CollectionChangedEventHandler;
-            }
+            ScrollToLastItem();
         }
+    }
 
-        private void CollectionChangedEventHandler(object sender, NotifyCollectionChangedEventArgs e)
+    private void ScrollToLastItem()
+    {
+        if (!_disposed && _target.Items.Count > 0)
         {
-            if (e.Action != NotifyCollectionChangedAction.Add || e.NewItems == null || e.NewItems.Count < 1)
-            {
-                return;
-            }
-
-            this.target.ScrollIntoView(e.NewItems[e.NewItems.Count - 1]);
+            _target.ScrollIntoView(_target.Items[_target.Items.Count - 1]);
         }
     }
 }

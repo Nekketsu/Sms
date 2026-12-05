@@ -1,34 +1,29 @@
-﻿using System;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
-using System.Windows.Media;
 
-namespace Sms.Debugger.Converters
+namespace Sms.Debugger.Converters;
+
+public sealed class NumberConverter : IValueConverter
 {
-    public class NumberConverter : IValueConverter
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => value is int number
+        ? number.ToString(parameter as string ?? "x2", CultureInfo.InvariantCulture)
+        : DependencyProperty.UnsetValue;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        if (value is string text)
         {
-            if (value is int number)
+            var digits = text.AsSpan().Trim();
+            if (digits.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
             {
-                return number.ToString("x2");
+                digits = digits[2..];
             }
-
-            return DependencyProperty.UnsetValue;
-        }
-
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            if (value is string text)
+            if (int.TryParse(digits, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var number))
             {
-                if (int.TryParse(text, NumberStyles.HexNumber | NumberStyles.AllowHexSpecifier, NumberFormatInfo.CurrentInfo, out var number))
-                {
-                    return number;
-                }
+                return number;
             }
-
-            return DependencyProperty.UnsetValue;
         }
+        return DependencyProperty.UnsetValue;
     }
 }

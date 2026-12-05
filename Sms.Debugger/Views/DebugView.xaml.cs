@@ -1,17 +1,13 @@
-﻿using Sms.Debugger.ViewModels;
 using System.Windows.Controls;
+using Sms.Debugger.ViewModels;
 
-namespace Sms.Debugger.Views
+namespace Sms.Debugger.Views;
+
+public partial class DebugView : UserControl
 {
-    /// <summary>
-    /// Interaction logic for DebugView.xaml
-    /// </summary>
-    public partial class DebugView : UserControl
+    public DebugView()
     {
-        public DebugView()
-        {
-            InitializeComponent();
-            DataContext = new DebugViewModel();
-        }
+        InitializeComponent();
+        DataContext = new DebugViewModel();
     }
 }

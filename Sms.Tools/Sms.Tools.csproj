@@ -1,20 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0-windows</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>disable</Nullable>
     <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
   </PropertyGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Prism.Unity" Version="8.0.0.1740-pre" />
-    <PackageReference Include="Prism.Wpf" Version="8.0.0.1740-pre" />
-  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Sms\Sms.csproj" />
   </ItemGroup>
-
 </Project>

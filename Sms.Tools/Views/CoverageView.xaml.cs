@@ -1,15 +1,14 @@
-﻿using System.Windows.Controls;
+using System.Windows.Controls;
+using Sms.Tools.Services;
+using Sms.Tools.ViewModels;
 
-namespace Sms.Tools.Views
+namespace Sms.Tools.Views;
+
+public partial class CoverageView : UserControl
 {
-    /// <summary>
-    /// Interaction logic for CoverageView.xaml
-    /// </summary>
-    public partial class CoverageView : UserControl
+    public CoverageView()
     {
-        public CoverageView()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
+        DataContext = new CoverageViewModel(new InstructionService());
     }
 }

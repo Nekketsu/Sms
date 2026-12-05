@@ -5,10 +5,8 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:Sms.Tools.Views"
              xmlns:Converters="clr-namespace:Sms.Tools.Converters"
-             xmlns:Prism="http://prismlibrary.com/"
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800"
-             Prism:ViewModelLocator.AutoWireViewModel="True">
+             d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.Resources>
         <Converters:NullToBrushConverter x:Key="NullToBrushConverter" NullBrush="Red" NotNullBrush="Green" />
         <Converters:ZeroToBooleanConverter x:Key="ZeroToBooleanConverter" ZeroValue="false" />
