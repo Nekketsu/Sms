@@ -270,7 +270,7 @@ public class CpuAluTests
         cpu.Alu.Registers8BitIX[4] = 0x28;
         cpu.Alu.Registers8BitIX[5] = 0xff;
         Assert.Equal((ushort)0x28ff, cpu.Registers.IX);
-        cpu.ExecuteNextInstruction(); // exercises bound RegisterCollection delegates
+        cpu.ExecuteNextInstruction(); // exercises indexed byte-register access
         Assert.Equal((ushort)0x29ff, cpu.Registers.IX);
         Assert.Equal((byte)0x29, cpu.Alu.Registers8BitIX[4]);
     }
