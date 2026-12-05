@@ -1,32 +1,30 @@
-﻿using Sms.Memory;
+using Sms.Memory;
 
-namespace Sms.Cpu.Tests.Cli
+namespace Sms.Cpu.Tests.Cli;
+
+public sealed class TestMapper(int size) : Mapper
 {
-    public class TestMapper : Mapper
+    private readonly byte[] _data = new byte[size];
+    private readonly HashSet<ushort> _dirtyAddresses = [];
+
+    public override byte this[ushort address]
     {
-        private readonly byte[] data;
-        private readonly ISet<ushort> dirtyAddresses;
-
-        public TestMapper(int size)
+        get => _data[address];
+        set
         {
-            data = new byte[size];
-            dirtyAddresses = new HashSet<ushort>();
+            _data[address] = value;
+            _dirtyAddresses.Add(address);
         }
+    }
 
-        public override byte this[ushort address]
+    public override int Length => _data.Length;
+
+    public void Reset()
+    {
+        foreach (var address in _dirtyAddresses)
         {
-            get => data[address];
-            set => data[address] = value;
+            _data[address] = 0;
         }
-
-        public override int Length => data.Length;
-
-        public void Reset()
-        {
-            foreach (var address in dirtyAddresses)
-            {
-                data[address] = 0;
-            }
-        }
+        _dirtyAddresses.Clear();
     }
 }
