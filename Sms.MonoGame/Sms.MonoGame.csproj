@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <_MonoGameRuntimeIdentifier>$(RuntimeIdentifier)</_MonoGameRuntimeIdentifier>
+    <_MonoGameRuntimeIdentifier Condition="'$(_MonoGameRuntimeIdentifier)' == ''">$(NETCoreSdkRuntimeIdentifier)</_MonoGameRuntimeIdentifier>
+    <MonoGamePlatform Condition="'$(MonoGamePlatform)' == '' and $(_MonoGameRuntimeIdentifier.StartsWith('win-'))">WindowsDX12</MonoGamePlatform>
+    <MonoGamePlatform Condition="'$(MonoGamePlatform)' == '' and $(_MonoGameRuntimeIdentifier.StartsWith('linux-'))">DesktopVK</MonoGamePlatform>
+    <MonoGamePlatform Condition="'$(MonoGamePlatform)' == ''">DesktopGL</MonoGamePlatform>
+    <OutputPath>bin\$(Configuration)\$(MonoGamePlatform)\</OutputPath>
+    <IntermediateOutputPath>obj\$(Configuration)\$(MonoGamePlatform)\</IntermediateOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Sms\Sms.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(MonoGamePlatform)' == 'DesktopGL'">
+    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.6.1" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(MonoGamePlatform)' != 'DesktopGL'">
+    <PackageReference Include="MonoGame.Framework.Native" Version="3.8.6.1" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(MonoGamePlatform)' == 'WindowsDX12'">
+    <PackageReference Include="MonoGame.Runtime.Windows.DX12" Version="3.8.6.1" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(MonoGamePlatform)' == 'DesktopVK'">
+    <PackageReference Include="MonoGame.Runtime.Windows.Vulkan" Version="3.8.6.1" />
+    <PackageReference Include="MonoGame.Runtime.Linux.Vulkan" Version="3.8.6.1" />
+    <PackageReference Include="MonoGame.Runtime.Mac.Vulkan" Version="3.8.6.1" />
+  </ItemGroup>
+
+  <Target Name="ValidateMonoGamePlatform" BeforeTargets="CollectPackageReferences;PrepareForBuild">
+    <Error Condition="'$(MonoGamePlatform)' != 'WindowsDX12' and '$(MonoGamePlatform)' != 'DesktopVK' and '$(MonoGamePlatform)' != 'DesktopGL'"
+           Text="MonoGamePlatform must be WindowsDX12, DesktopVK, or DesktopGL." />
+    <Error Condition="'$(MonoGamePlatform)' == 'WindowsDX12' and !$(_MonoGameRuntimeIdentifier.StartsWith('win-'))"
+           Text="WindowsDX12 requires a Windows target. Use DesktopVK or DesktopGL for this runtime." />
+  </Target>
+</Project>
