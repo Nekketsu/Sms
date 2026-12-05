@@ -37,7 +37,7 @@ The image keeps its aspect ratio and avoids blurry filtering.
 | Action | Keyboard / controller |
 | --- | --- |
 | Player 1 | WASD, J/K; D-pad or left stick, A/B |
-| Player 2 | Arrow keys, G/H; second controller, D-pad or left stick, A/B |
+| Player 2 | Arrow keys, NumPad 1/2 (numeric keypad); second controller, D-pad or left stick, A/B |
 | Console Pause (NMI) | Enter / Start |
 | Console Reset button | R |
 | Pause emulation / advance one frame | F5 / F6 |

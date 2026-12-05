@@ -27,8 +27,8 @@ internal sealed class ControllerInput(int? joystick1, int? joystick2)
             Down = second.Down || keys.IsKeyDown(Keys.Down),
             Left = second.Left || keys.IsKeyDown(Keys.Left),
             Right = second.Right || keys.IsKeyDown(Keys.Right),
-            Button1 = second.Button1 || keys.IsKeyDown(Keys.G),
-            Button2 = second.Button2 || keys.IsKeyDown(Keys.H)
+            Button1 = second.Button1 || keys.IsKeyDown(Keys.NumPad1),
+            Button2 = second.Button2 || keys.IsKeyDown(Keys.NumPad2)
         };
         var ports = Encode(first, second, keys.IsKeyDown(Keys.R));
         machine.Joypads.PortA = ports.A;

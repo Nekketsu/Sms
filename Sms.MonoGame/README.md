@@ -36,7 +36,7 @@ Without a ROM, the player displays instructions. Drag a `.sms` ROM onto the wind
 | Action | Keyboard / controller |
 | --- | --- |
 | Player 1 | WASD, J and K / D-pad or left stick, A and B |
-| Player 2 | Arrow keys, G and H / second controller, D-pad or left stick, A and B |
+| Player 2 | Arrow keys, NumPad 1 and NumPad 2 (numeric keypad) / second controller, D-pad or left stick, A and B |
 | Console Pause, NMI | Enter / Start on either controller |
 | Console Reset button | R |
 | Show/hide the controls bar | F1 |
