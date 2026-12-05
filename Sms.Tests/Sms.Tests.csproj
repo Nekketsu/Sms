@@ -19,4 +19,7 @@
     <ProjectReference Include="..\Sms\Sms.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\Sms.Zexall\Roms\*.sms" Link="Roms\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

@@ -1,8 +1,7 @@
-﻿namespace Sms
+namespace Sms;
+
+public interface IPortMapping
 {
-    public interface IPortMapping
-    {
-        public Dictionary<byte, Func<byte>> PortReaders { get; }
-        public Dictionary<byte, Action<byte>> PortWriters { get; }
-    }
+    Dictionary<byte, Func<byte>> PortReaders { get; }
+    Dictionary<byte, Action<byte>> PortWriters { get; }
 }
