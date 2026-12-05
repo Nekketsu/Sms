@@ -26,6 +26,8 @@ internal sealed class EmulatorGame : Game
     private double _frameAccumulator;
     private long _framesRun;
     private long _draws;
+    private long _frameUploads;
+    private bool _frameDirty;
     private bool _paused;
     private bool _captureSaved;
     private bool _wasActive;
@@ -133,7 +135,7 @@ internal sealed class EmulatorGame : Game
                 _machine.Reset();
                 _frameAccumulator = 0;
                 _error = null;
-                UploadFrame();
+                _frameDirty = true;
             }
         }
 
@@ -208,7 +210,7 @@ internal sealed class EmulatorGame : Game
             _error = null;
             _captureSaved = false;
             _frameAccumulator = 0;
-            UploadFrame();
+            _frameDirty = true;
             Console.WriteLine($"Loaded: {path}; {(_options.IsPal ? "PAL" : "NTSC")}; " +
                 $"mapper={(cartridge.IsCodeMasters ? "Codemasters" : "Sega")}");
         }
@@ -240,7 +242,7 @@ internal sealed class EmulatorGame : Game
                 _audio?.Submit(samples);
             }
 
-            UploadFrame();
+            _frameDirty = true;
         }
         catch (Exception exception)
         {
@@ -277,6 +279,7 @@ internal sealed class EmulatorGame : Game
         }
 
         _frameTexture.SetData(_framePixels);
+        _frameUploads++;
     }
 
     protected override void Draw(GameTime gameTime)
@@ -284,6 +287,12 @@ internal sealed class EmulatorGame : Game
         if (_batch is null || _font is null || _pixel is null)
         {
             return;
+        }
+
+        if (_frameDirty)
+        {
+            UploadFrame();
+            _frameDirty = false;
         }
 
         var captureLauncher = _frameTexture is null && _options.ScreenshotPath is not null;
@@ -349,7 +358,7 @@ internal sealed class EmulatorGame : Game
 
         if (_options.SmokeFrames is { } requested && _framesRun >= requested)
         {
-            Console.WriteLine($"SMOKE OK: frames={_framesRun}, draws={_draws}, " +
+            Console.WriteLine($"SMOKE OK: frames={_framesRun}, draws={_draws}, uploads={_frameUploads}, " +
                 $"VDP={_machine?.Vdp.FrameNumber}, CPU cycles={_machine?.TotalCpuCycles}, " +
                 $"pixels={_frameTexture?.Width}x{_frameTexture?.Height}, nonblack={_framePixels.Count(c => c.R != 0 || c.G != 0 || c.B != 0)}, " +
                 $"audioAvailable={_audio?.IsAvailable}, audioBuffers={_audio?.SubmittedBufferCount}, audioSamples={_audio?.SubmittedSampleCount}");
@@ -450,6 +459,12 @@ internal sealed class EmulatorGame : Game
 
         try
         {
+            // Exit can follow a ROM load or frame step before another Draw.
+            if (_frameDirty)
+            {
+                UploadFrame();
+                _frameDirty = false;
+            }
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             using var stream = File.Create(path);
             if (_frameTexture is not null)
