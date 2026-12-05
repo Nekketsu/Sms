@@ -111,6 +111,11 @@ of F to the six documented flags.
 
 ## Organization and conventions
 
+Repeatable core performance workloads and before/after comparison commands are
+documented in [tools/Sms.Performance](tools/Sms.Performance/README.md). See the
+[December 2026 performance report](docs/performance/2026-12-05.md) for measured
+results and correctness checks.
+
 - `Sms`: Z80 CPU, memory, cartridge, VDP, PSG, and the shared machine clock.
 - `Sms.MonoGame`: playback and input/output devices.
 - `Sms.Tests`, `Sms.Cpu.Tests.Cli`, `Sms.Zexall`: regression tests and diagnostic runners.

@@ -1,0 +1,637 @@
+{
+  "date": "2026-12-05",
+  "baselineCommit": "b4ed5367e3f9215954d6f762344ef4ad5b9d9d6c",
+  "changes": [
+    "0aa44c1",
+    "4e178b7",
+    "3ede8d9",
+    "201b225"
+  ],
+  "machine": {
+    "cpu": "Intel Core Ultra 9 285H",
+    "os": "Windows 11 Pro",
+    "sdk": "11.0.100",
+    "graphics": "NVIDIA GeForce RTX 5070 Laptop GPU",
+    "backend": "WindowsDX12"
+  },
+  "romWorkloads": {
+    "rom-0": "DataStorm-SMS-1.00",
+    "rom-1": "SMSTestSuite-v0.38"
+  },
+  "core": [
+    {
+      "workload": "indexed",
+      "runsPerVariant": 7,
+      "logicalProcessor": 0,
+      "units": 10000000,
+      "unit": "instructions",
+      "warmupUnits": 10000000,
+      "beforeMedianMs": 1445.6035,
+      "afterMedianMs": 1027.4756,
+      "timeReductionPercent": 28.924106783084014,
+      "beforeMs": [
+        1523.9865,
+        1445.6035,
+        1425.1509,
+        1399.9002,
+        1414.6791,
+        1508.7409,
+        1484.496
+      ],
+      "afterMs": [
+        1057.8086,
+        1039.0262,
+        1003.4758,
+        1012.5554,
+        1027.4756,
+        1098.0654,
+        1004.2948
+      ],
+      "outputsMatch": true,
+      "checksum": "EE1913EDC082134763B89A9352A4BCFD0726AF56A4766DEFC9307883993D9CDB",
+      "romSha256": null
+    },
+    {
+      "workload": "video",
+      "runsPerVariant": 7,
+      "logicalProcessor": 0,
+      "tieringDisabled": false,
+      "units": 1200,
+      "unit": "frames",
+      "warmupUnits": 6000,
+      "beforeMedianMs": 453.0783,
+      "afterMedianMs": 211.3561,
+      "timeReductionPercent": 53.351087438970254,
+      "beforeMs": [
+        470.5403,
+        449.0425,
+        454.9176,
+        489.0346,
+        453.0783,
+        434.031,
+        432.5096
+      ],
+      "afterMs": [
+        232.9473,
+        213.0385,
+        212.6253,
+        210.265,
+        209.5495,
+        211.3561,
+        210.5875
+      ],
+      "outputsMatch": true,
+      "checksum": "00442FD24D4CDA02A7189247809E4F32AD6DE58F35FDB51B0205D535A204931A",
+      "romSha256": null
+    },
+    {
+      "workload": "rom-0",
+      "runsPerVariant": 7,
+      "logicalProcessor": 0,
+      "units": 1200,
+      "unit": "frames",
+      "warmupUnits": 1200,
+      "beforeMedianMs": 3399.091,
+      "afterMedianMs": 2285.6097,
+      "timeReductionPercent": 32.75820800325734,
+      "beforeMs": [
+        4075.6045,
+        2508.8191,
+        3399.091,
+        4410.8577,
+        2656.4318,
+        4390.6539,
+        2432.8652
+      ],
+      "afterMs": [
+        2316.6231,
+        2430.8808,
+        2201.5116,
+        2215.825,
+        2285.6097,
+        2157.0099,
+        2308.4696
+      ],
+      "outputsMatch": true,
+      "checksum": "BD7B701C8E3D3B972A0D0CB95A6B5B2C7C2631152E288154838B988376F3981C",
+      "romSha256": "4B0FC42C8AB3D6D073DBC0F902B0FE35709E804613740AB52CB122BDB5082D4F"
+    },
+    {
+      "workload": "rom-1",
+      "runsPerVariant": 7,
+      "logicalProcessor": 0,
+      "units": 1200,
+      "unit": "frames",
+      "warmupUnits": 1200,
+      "beforeMedianMs": 3472.3574,
+      "afterMedianMs": 2568.6511,
+      "timeReductionPercent": 26.025728227169243,
+      "beforeMs": [
+        2936.1833,
+        3492.9782,
+        3513.9122,
+        3315.9634,
+        3485.5047,
+        2933.501,
+        3472.3574
+      ],
+      "afterMs": [
+        2162.5945,
+        2568.6511,
+        2711.6542,
+        2666.7174,
+        2567.0142,
+        2635.9488,
+        2378.5074
+      ],
+      "outputsMatch": true,
+      "checksum": "23E01DE7AD43FADDF5E3A35869554CB45CC1D4C3D408AD96AE57708D20714943",
+      "romSha256": "EDBE62071E94CBD10FAA51F9035159F36B1B2FAE8E3E4BEC2A0F20848D877EBB"
+    }
+  ],
+  "frontend": [
+    {
+      "variant": "before",
+      "run": 0,
+      "warmupBatches": 1000,
+      "measuredBatches": 300,
+      "framesPerBatch": 5,
+      "medianMs": 1.1029,
+      "p95Ms": 1.6495,
+      "totalMs": 357.1819000000003,
+      "uploads": 1500,
+      "frames": 1500,
+      "cpuCycles": 89604000,
+      "textureSha256": "4F65B4AB3D7B5CBF2B1B1F49BAB217FA2664B33F78B25E6B56C0569790CBB0C3",
+      "extraUpdates": 0,
+      "coreAssemblySha256": "E6D66B7637344DA7C45E4C4F8E2E959D7C4E42E75F659C40F8316B6C9DF48B0F"
+    },
+    {
+      "variant": "before",
+      "run": 1,
+      "warmupBatches": 1000,
+      "measuredBatches": 300,
+      "framesPerBatch": 5,
+      "medianMs": 1.1027,
+      "p95Ms": 1.4088,
+      "totalMs": 349.41499999999996,
+      "uploads": 1500,
+      "frames": 1500,
+      "cpuCycles": 89604000,
+      "textureSha256": "4F65B4AB3D7B5CBF2B1B1F49BAB217FA2664B33F78B25E6B56C0569790CBB0C3",
+      "extraUpdates": 0,
+      "coreAssemblySha256": "E6D66B7637344DA7C45E4C4F8E2E959D7C4E42E75F659C40F8316B6C9DF48B0F"
+    },
+    {
+      "variant": "before",
+      "run": 2,
+      "warmupBatches": 1000,
+      "measuredBatches": 300,
+      "framesPerBatch": 5,
+      "medianMs": 1.0909499999999999,
+      "p95Ms": 1.5482,
+      "totalMs": 354.37999999999977,
+      "uploads": 1500,
+      "frames": 1500,
+      "cpuCycles": 89604000,
+      "textureSha256": "4F65B4AB3D7B5CBF2B1B1F49BAB217FA2664B33F78B25E6B56C0569790CBB0C3",
+      "extraUpdates": 0,
+      "coreAssemblySha256": "E6D66B7637344DA7C45E4C4F8E2E959D7C4E42E75F659C40F8316B6C9DF48B0F"
+    },
+    {
+      "variant": "after",
+      "run": 0,
+      "warmupBatches": 1000,
+      "measuredBatches": 300,
+      "framesPerBatch": 5,
+      "medianMs": 0.7852,
+      "p95Ms": 0.9762,
+      "totalMs": 250.2443000000001,
+      "uploads": 300,
+      "frames": 1500,
+      "cpuCycles": 89604000,
+      "textureSha256": "4F65B4AB3D7B5CBF2B1B1F49BAB217FA2664B33F78B25E6B56C0569790CBB0C3",
+      "extraUpdates": 0,
+      "coreAssemblySha256": "E6D66B7637344DA7C45E4C4F8E2E959D7C4E42E75F659C40F8316B6C9DF48B0F"
+    },
+    {
+      "variant": "after",
+      "run": 1,
+      "warmupBatches": 1000,
+      "measuredBatches": 300,
+      "framesPerBatch": 5,
+      "medianMs": 0.7867999999999999,
+      "p95Ms": 1.0101,
+      "totalMs": 252.57170000000002,
+      "uploads": 300,
+      "frames": 1500,
+      "cpuCycles": 89604000,
+      "textureSha256": "4F65B4AB3D7B5CBF2B1B1F49BAB217FA2664B33F78B25E6B56C0569790CBB0C3",
+      "extraUpdates": 0,
+      "coreAssemblySha256": "E6D66B7637344DA7C45E4C4F8E2E959D7C4E42E75F659C40F8316B6C9DF48B0F"
+    },
+    {
+      "variant": "after",
+      "run": 2,
+      "warmupBatches": 1000,
+      "measuredBatches": 300,
+      "framesPerBatch": 5,
+      "medianMs": 0.79335,
+      "p95Ms": 0.9645,
+      "totalMs": 247.1595999999999,
+      "uploads": 300,
+      "frames": 1500,
+      "cpuCycles": 89604000,
+      "textureSha256": "4F65B4AB3D7B5CBF2B1B1F49BAB217FA2664B33F78B25E6B56C0569790CBB0C3",
+      "extraUpdates": 0,
+      "coreAssemblySha256": "E6D66B7637344DA7C45E4C4F8E2E959D7C4E42E75F659C40F8316B6C9DF48B0F"
+    }
+  ],
+  "verification": [
+    {
+      "rom": "DataStorm-SMS-1.00",
+      "romSha256": "4B0FC42C8AB3D6D073DBC0F902B0FE35709E804613740AB52CB122BDB5082D4F",
+      "frames": 1200,
+      "cpuCycles": 71683203,
+      "samples": 883137,
+      "pixelsSha256": "9BA392E62A031EE07DCD9BA4D7D4026A3F5F296F019B460A0A761F0CF8CBBC1E",
+      "audioSha256": "BBD2C66CCF3B0972DB91E258B4569059B2022670AB87C8469442904CB1AD8129",
+      "checksum": "FB70E571EFBCDF8DB5F815588FB62261FC22C74FA7D580C19AB9A712F19A4342",
+      "beforeAfterMatch": true
+    },
+    {
+      "rom": "SMSTestSuite-v0.38",
+      "romSha256": "EDBE62071E94CBD10FAA51F9035159F36B1B2FAE8E3E4BEC2A0F20848D877EBB",
+      "frames": 1200,
+      "cpuCycles": 71683203,
+      "samples": 883137,
+      "pixelsSha256": "2FAC2A7401E25AAE68D9BAAE848BD39961588807B6B2D19FADB25E325BED08E2",
+      "audioSha256": "8EBE0D4DFEC6408DA66450CBE7D78A5D9D3BC17AF4BF511937A817131874235D",
+      "checksum": "49793CE5B716C454E51660487F4E071D62BCC2A9846C93D6B8996962E24D644C",
+      "beforeAfterMatch": true
+    }
+  ],
+  "diagnostics": [
+    {
+      "experiment": "core-results",
+      "results": [
+        {
+          "workload": "indexed",
+          "runsPerVariant": 7,
+          "units": 10000000,
+          "unit": "instructions",
+          "warmupUnits": 1000000,
+          "beforeMedianMs": 398.6972,
+          "afterMedianMs": 374.9416,
+          "timeReductionPercent": 5.958306203304165,
+          "beforeMs": [
+            398.6972,
+            431.1752,
+            307.2284,
+            309.9507,
+            389.438,
+            454.6369,
+            405.128
+          ],
+          "afterMs": [
+            377.2401,
+            374.8868,
+            375.3833,
+            367.0007,
+            396.0609,
+            374.9416,
+            374.2187
+          ],
+          "outputsMatch": true,
+          "checksum": "A5D4CC7163D44AE01FBC5D0A2385502B5B1CA85292A2F91E4167CA0C0DE230C6",
+          "romSha256": null
+        },
+        {
+          "workload": "video",
+          "runsPerVariant": 7,
+          "units": 1200,
+          "unit": "frames",
+          "warmupUnits": 240,
+          "beforeMedianMs": 468.6136,
+          "afterMedianMs": 224.6474,
+          "timeReductionPercent": 52.06127180261093,
+          "beforeMs": [
+            461.6633,
+            471.1393,
+            469.2728,
+            462.9512,
+            466.2095,
+            473.6503,
+            468.6136
+          ],
+          "afterMs": [
+            222.8114,
+            224.6474,
+            226.8873,
+            229.1946,
+            221.3787,
+            224.6343,
+            225.5874
+          ],
+          "outputsMatch": true,
+          "checksum": "821AD22B56805022BFBE1432C3D6B9D33188FD3A3489114FAFE8B5CE922DB97F",
+          "romSha256": null
+        },
+        {
+          "workload": "rom-0",
+          "runsPerVariant": 7,
+          "units": 1200,
+          "unit": "frames",
+          "warmupUnits": 300,
+          "beforeMedianMs": 753.8042,
+          "afterMedianMs": 683.5087,
+          "timeReductionPercent": 9.325432254158317,
+          "beforeMs": [
+            894.0471,
+            753.8042,
+            765.0332,
+            739.0923,
+            745.1978,
+            744.2088,
+            897.0606
+          ],
+          "afterMs": [
+            526.582,
+            743.5795,
+            683.5087,
+            545.8298,
+            733.1579,
+            524.9437,
+            707.0401
+          ],
+          "outputsMatch": true,
+          "checksum": "7A04208F11F924796CDD8D630FB8B1FB1B2879D4FDB85DAC3D09A5BA453EF89C",
+          "romSha256": "4B0FC42C8AB3D6D073DBC0F902B0FE35709E804613740AB52CB122BDB5082D4F"
+        },
+        {
+          "workload": "rom-1",
+          "runsPerVariant": 7,
+          "units": 1200,
+          "unit": "frames",
+          "warmupUnits": 300,
+          "beforeMedianMs": 650.4988,
+          "afterMedianMs": 447.4878,
+          "timeReductionPercent": 31.208512606018633,
+          "beforeMs": [
+            674.1569,
+            681.3591,
+            645.7385,
+            641.859,
+            647.41,
+            660.6046,
+            650.4988
+          ],
+          "afterMs": [
+            456.8969,
+            457.4414,
+            440.0133,
+            442.1522,
+            450.2988,
+            447.4878,
+            441.3932
+          ],
+          "outputsMatch": true,
+          "checksum": "22BF02868FEBF369815383EB60B3F7540F3CE031201AB4621015CF1F291D2EB2",
+          "romSha256": "EDBE62071E94CBD10FAA51F9035159F36B1B2FAE8E3E4BEC2A0F20848D877EBB"
+        }
+      ]
+    },
+    {
+      "experiment": "core-pinned-results",
+      "results": [
+        {
+          "workload": "indexed",
+          "runsPerVariant": 7,
+          "logicalProcessor": 0,
+          "units": 10000000,
+          "unit": "instructions",
+          "warmupUnits": 10000000,
+          "beforeMedianMs": 1445.6035,
+          "afterMedianMs": 1027.4756,
+          "timeReductionPercent": 28.924106783084014,
+          "beforeMs": [
+            1523.9865,
+            1445.6035,
+            1425.1509,
+            1399.9002,
+            1414.6791,
+            1508.7409,
+            1484.496
+          ],
+          "afterMs": [
+            1057.8086,
+            1039.0262,
+            1003.4758,
+            1012.5554,
+            1027.4756,
+            1098.0654,
+            1004.2948
+          ],
+          "outputsMatch": true,
+          "checksum": "EE1913EDC082134763B89A9352A4BCFD0726AF56A4766DEFC9307883993D9CDB",
+          "romSha256": null
+        },
+        {
+          "workload": "video",
+          "runsPerVariant": 7,
+          "logicalProcessor": 0,
+          "units": 1200,
+          "unit": "frames",
+          "warmupUnits": 1200,
+          "beforeMedianMs": 444.4554,
+          "afterMedianMs": 1268.6434,
+          "timeReductionPercent": -185.43772895998111,
+          "beforeMs": [
+            444.4554,
+            444.0371,
+            450.3494,
+            437.3965,
+            454.454,
+            442.2407,
+            450.4228
+          ],
+          "afterMs": [
+            1234.2182,
+            1252.4156,
+            1225.8782,
+            1268.6434,
+            1285.2264,
+            1304.203,
+            1351.8741
+          ],
+          "outputsMatch": true,
+          "checksum": "AD892ABD1505823C553DB439CBD3BB74F87AE62D5E3DF3D2D969E4E3E4E2A891",
+          "romSha256": null
+        },
+        {
+          "workload": "rom-0",
+          "runsPerVariant": 7,
+          "logicalProcessor": 0,
+          "units": 1200,
+          "unit": "frames",
+          "warmupUnits": 1200,
+          "beforeMedianMs": 3399.091,
+          "afterMedianMs": 2285.6097,
+          "timeReductionPercent": 32.75820800325734,
+          "beforeMs": [
+            4075.6045,
+            2508.8191,
+            3399.091,
+            4410.8577,
+            2656.4318,
+            4390.6539,
+            2432.8652
+          ],
+          "afterMs": [
+            2316.6231,
+            2430.8808,
+            2201.5116,
+            2215.825,
+            2285.6097,
+            2157.0099,
+            2308.4696
+          ],
+          "outputsMatch": true,
+          "checksum": "BD7B701C8E3D3B972A0D0CB95A6B5B2C7C2631152E288154838B988376F3981C",
+          "romSha256": "4B0FC42C8AB3D6D073DBC0F902B0FE35709E804613740AB52CB122BDB5082D4F"
+        },
+        {
+          "workload": "rom-1",
+          "runsPerVariant": 7,
+          "logicalProcessor": 0,
+          "units": 1200,
+          "unit": "frames",
+          "warmupUnits": 1200,
+          "beforeMedianMs": 3472.3574,
+          "afterMedianMs": 2568.6511,
+          "timeReductionPercent": 26.025728227169243,
+          "beforeMs": [
+            2936.1833,
+            3492.9782,
+            3513.9122,
+            3315.9634,
+            3485.5047,
+            2933.501,
+            3472.3574
+          ],
+          "afterMs": [
+            2162.5945,
+            2568.6511,
+            2711.6542,
+            2666.7174,
+            2567.0142,
+            2635.9488,
+            2378.5074
+          ],
+          "outputsMatch": true,
+          "checksum": "23E01DE7AD43FADDF5E3A35869554CB45CC1D4C3D408AD96AE57708D20714943",
+          "romSha256": "EDBE62071E94CBD10FAA51F9035159F36B1B2FAE8E3E4BEC2A0F20848D877EBB"
+        }
+      ]
+    },
+    {
+      "experiment": "video-long-warmup",
+      "results": [
+        {
+          "workload": "video",
+          "runsPerVariant": 3,
+          "logicalProcessor": -1,
+          "tieringDisabled": false,
+          "units": 1200,
+          "unit": "frames",
+          "warmupUnits": 1200,
+          "beforeMedianMs": 480.1388,
+          "afterMedianMs": 228.359,
+          "timeReductionPercent": 52.438961400328395,
+          "beforeMs": [
+            470.1406,
+            483.6493,
+            480.1388
+          ],
+          "afterMs": [
+            219.8207,
+            228.359,
+            229.456
+          ],
+          "outputsMatch": true,
+          "checksum": "AD892ABD1505823C553DB439CBD3BB74F87AE62D5E3DF3D2D969E4E3E4E2A891",
+          "romSha256": null
+        }
+      ]
+    },
+    {
+      "experiment": "video-pinned-short-warmup",
+      "results": [
+        {
+          "workload": "video",
+          "runsPerVariant": 3,
+          "logicalProcessor": 0,
+          "tieringDisabled": false,
+          "units": 1200,
+          "unit": "frames",
+          "warmupUnits": 240,
+          "beforeMedianMs": 1816.4615,
+          "afterMedianMs": 1268.0475,
+          "timeReductionPercent": 30.191336287611936,
+          "beforeMs": [
+            1816.4615,
+            1800.0684,
+            1870.129
+          ],
+          "afterMs": [
+            1306.0495,
+            1268.0475,
+            1207.8221
+          ],
+          "outputsMatch": true,
+          "checksum": "821AD22B56805022BFBE1432C3D6B9D33188FD3A3489114FAFE8B5CE922DB97F",
+          "romSha256": null
+        }
+      ]
+    },
+    {
+      "experiment": "video-pinned-no-tiering",
+      "results": [
+        {
+          "workload": "video",
+          "runsPerVariant": 3,
+          "logicalProcessor": 0,
+          "tieringDisabled": true,
+          "units": 1200,
+          "unit": "frames",
+          "warmupUnits": 1200,
+          "beforeMedianMs": 536.9702,
+          "afterMedianMs": 250.1702,
+          "timeReductionPercent": 53.41078517951276,
+          "beforeMs": [
+            536.9618,
+            540.4164,
+            536.9702
+          ],
+          "afterMs": [
+            250.182,
+            250.1702,
+            249.2266
+          ],
+          "outputsMatch": true,
+          "checksum": "AD892ABD1505823C553DB439CBD3BB74F87AE62D5E3DF3D2D969E4E3E4E2A891",
+          "romSha256": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "unitTests": 231,
+    "singleStepVectors": 1604000,
+    "buildWarnings": 0,
+    "buildErrors": 0,
+    "menuAssertions": 86,
+    "menuCaptures": 7,
+    "frontendAssertions": 6
+  }
+}

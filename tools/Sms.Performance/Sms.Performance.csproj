@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <SmsRoot Condition="'$(SmsRoot)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../'))</SmsRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(SmsRoot)/Sms/Sms.csproj" />
+    <AssemblyMetadata Include="SmsRoot" Value="$(SmsRoot)" />
+  </ItemGroup>
+</Project>
