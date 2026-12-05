@@ -1,25 +1,14 @@
-﻿namespace Sms.Vdp
+namespace Sms.Vdp;
+
+public sealed class Registers
 {
-    public class Registers
+    private readonly byte[] _registers = new byte[11];
+
+    public byte Status { get; set; }
+
+    public byte this[int register]
     {
-        /// <summary>
-        /// Status register
-        /// </summary>
-        public byte Status { get; set; }
-        /// <summary>
-        /// Control registers
-        /// </summary>
-        private byte[] registers { get; }
-
-        public byte this[int register]
-        {
-            get => registers[register];
-            set => registers[register] = value;
-        }
-
-        public Registers()
-        {
-            registers = new byte[11];
-        }
+        get => _registers[register];
+        set => _registers[register] = value;
     }
 }

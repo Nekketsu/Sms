@@ -1,7 +1,6 @@
-﻿namespace Sms.Vdp
+namespace Sms.Vdp;
+
+public interface IVdpRenderer
 {
-    public interface IVdpRenderer
-    {
-        void Render();
-    }
+    void Render();
 }

@@ -1,202 +1,174 @@
-﻿namespace Sms.Vdp
+namespace Sms.Vdp;
+
+/// <summary>The original TMS9918 graphics, text and multicolor modes.</summary>
+public sealed class Mode2Renderer(TMS9918A vdp) : IVdpRenderer
 {
-    public class Mode2Renderer : IVdpRenderer
+    private readonly TMS9918A _vdp = vdp ?? throw new ArgumentNullException(nameof(vdp));
+    private readonly bool[] _spritePixels = new bool[TMS9918A.NumResHorizontal];
+    // SMS color ROM, measured by Charles MacDonald on SMS hardware:
+    // https://www.smspower.org/forums/8224-TMS9918ColorsForSMSVDP
+    // These differ from the colors produced by a stand-alone TMS9918.
+    private static readonly Color[] _colors = [.. new byte[]
     {
-        private readonly TMS9918A vdp;
+        0x00, 0x00, 0x08, 0x0C, 0x10, 0x30, 0x01, 0x3C,
+        0x02, 0x03, 0x05, 0x0F, 0x04, 0x33, 0x15, 0x3F
+    }.Select(value => new Color((byte)((value & 3) * 85),
+        (byte)(((value >> 2) & 3) * 85), (byte)(((value >> 4) & 3) * 85)))];
 
-        private Color[] oldStyleColors =
-        {
-            new Color(0, 0, 0), // Transparent
-            new Color(0, 0, 0), // Black
-            new Color(33, 200, 66), // Medium green
-            new Color(94, 220, 120), // Light green
-            new Color(84, 85, 237), // Dark blue
-            new Color(125, 118, 252), // Light blue
-            new Color(212, 82, 77), // Dark red
-            new Color(66, 235, 245), // Cyan
-            new Color(252, 85, 84), // Medium red
-            new Color(255, 121, 120), // Light red
-            new Color(212, 193, 84), // Dark yellow
-            new Color(230, 206, 84), // Light yellow
-            new Color(33, 176, 59), // Dark green
-            new Color(201, 91, 186), // Magenta
-            new Color(204, 204, 204), // Gray
-            new Color(255, 255, 255) // White
-        };
+    internal static Color GetColor(int index) => _colors[index & 15];
 
-        public Mode2Renderer(TMS9918A vdp)
-        {
-            this.vdp = vdp;
-        }
-
-        public void Render()
+    public void Render()
+    {
+        RenderBackgroundMode2();
+        // Text mode has no sprites.
+        if ((_vdp.LegacyMode & 1) == 0)
         {
             RenderSpritesMode2();
-            RenderBackgroundMode2();
         }
+    }
 
-        public void RenderSpritesMode2()
+    public void RenderBackgroundMode2()
+    {
+        var y = _vdp.Scanline;
+        var backdrop = _vdp.Registers[7] & 15;
+        var text = (_vdp.LegacyMode & 1) != 0;
+        var graphics2 = (_vdp.LegacyMode & 2) != 0;
+        var multicolor = (_vdp.LegacyMode & 4) != 0;
+        var patternBase = (_vdp.Registers[4] & 7) << 11;
+
+        for (var x = 0; x < TMS9918A.NumResHorizontal; x++)
         {
-            var size = vdp.Is8x16 ? 16 : 8;
-
-            var spriteCount = 0;
-
-            for (var sprite = (byte)0; sprite < 32; sprite++)
+            var color = backdrop;
+            if (text)
             {
-                var location = (ushort)(vdp.SpriteAttributeTableBase + sprite * 4);
-                var y = (int)vdp.VRam[location];
-
-                // D0 means don't draw this sprite and all remaining sprites
-                if (y == 0xD0)
+                if (x >= 8 && x < 248)
                 {
-                    // If theree is no illegal sprites then store this sprite in the status
-                    if (!vdp.SpriteOverFlow)
+                    var characterX = x - 8;
+                    var pattern = _vdp.ReadVram(_vdp.NameBase + (y / 8) * 40 + characterX / 6);
+                    var bits = _vdp.ReadVram(patternBase + pattern * 8 + (y & 7));
+                    if ((bits & (0x80 >> (characterX % 6))) != 0)
                     {
-                        vdp.Registers.Status &= 0xE0; // Turn off last 5 bits
-                        vdp.Registers.Status |= sprite; // Puts spritee into last 5 bits
-                    }
-
-                    return; // Need to return not break otherwise outisde of for loop will overwrite lastt 5 bits of status
-                }
-
-                if (y > 0xD0)
-                {
-                    y -= 0x100;
-                }
-
-                y++;
-
-                if (vdp.VCounter >= y && vdp.VCounter < y + size)
-                {
-                    var x = vdp.VRam[(ushort)(location + 1)];
-                    var pattern = vdp.VRam[(ushort)(location + 2)];
-                    var color = vdp.VRam[(ushort)(location + 3)];
-                    var ec = color.HasBit(7);
-
-                    if (ec)
-                    {
-                        x -= 32;
-                    }
-
-                    color &= 0xF;
-
-                    if (color == 0)
-                    {
-                        continue;
-                    }
-
-                    spriteCount++;
-
-                    if (spriteCount > 4)
-                    {
-                        SetMode2IllegalSprites(sprite);
-                        return; // Need to return otherwise outside of the for loop will reset last 5 bits of sprite
-                    }
-                    else
-                    {
-                        vdp.SpriteOverFlow = true;
-                    }
-
-                    var line = (byte)(vdp.VCounter - y);
-
-                    if (size == 8)
-                    {
-                        DrawMode2Sprite((ushort)(vdp.SgTable + pattern * 8), x, line, color);
-                    }
-                    else
-                    {
-                        var address = (ushort)(vdp.SgTable + (pattern & 252) * 8);
-                        DrawMode2Sprite(address, x, line, color);
-                        DrawMode2Sprite(address, (byte)(x + 8), (byte)(line + 16), color);
+                        color = _vdp.Registers[7] >> 4;
                     }
                 }
             }
-
-            vdp.Registers.Status &= 0xE0; // Turn off last 5 bits
-            vdp.Registers.Status |= 31; // Puts last sprite into last 5 bits
-        }
-
-        public void RenderBackgroundMode2()
-        {
-            var row = vdp.VCounter;
-            var line = (byte)(vdp.VCounter % 8);
-
-            for (var column = 0; column < 32; column++)
+            else
             {
-                var nameBaseCopy = (ushort)(vdp.NameBase + row * 32 + column);
-
-                var pattern = vdp.VRam[nameBaseCopy];
-                var pgAddress = (ushort)(vdp.PgOffset + pattern * 8);
-
-                pgAddress = vdp.PgOffset;
-                pgAddress += line;
-
-                var pixelLine = vdp.VRam[pgAddress];
-                var colIndex = pattern & vdp.ColAnd;
-
-                var color = vdp.VRam[(ushort)(vdp.ColorTableBase + colIndex * 8 + vdp.PgOffset + line)];
-                var fore = (byte)(color >> 4);
-                var back = (byte)(color & 0xF);
-
-                var invert = 7;
-                for (var x = 0; x < 8; x++, invert--)
+                var pattern = _vdp.ReadVram(_vdp.NameBase + (y / 8) * 32 + x / 8);
+                if (multicolor)
                 {
-                    var colNum = pixelLine.HasBit(invert) ? fore : back;
-
-                    if (colNum == 0)
+                    var colors = _vdp.ReadVram(patternBase + pattern * 8 + ((y & 31) / 4));
+                    color = (x & 7) < 4 ? colors >> 4 : colors & 15;
+                }
+                else
+                {
+                    int bits;
+                    int colors;
+                    if (graphics2)
                     {
-                        continue;
+                        var offset = ((y & 0xC0) << 5) | (pattern << 3) | (y & 7);
+                        var patternMask = ((_vdp.Registers[4] & 3) << 11) | 0x7FF;
+                        var colorMask = ((_vdp.Registers[3] & 0x7F) << 6) | 0x3F;
+                        bits = _vdp.ReadVram(((_vdp.Registers[4] & 4) << 11) | (offset & patternMask));
+                        colors = _vdp.ReadVram(((_vdp.Registers[3] & 0x80) << 6) | (offset & colorMask));
                     }
-
-                    var screenColor = oldStyleColors[colNum];
-                    var xPos = column * 8 + x;
-
-                    if (vdp.Screen[xPos, vdp.VCounter] != null)
+                    else
                     {
-                        continue;
+                        bits = _vdp.ReadVram(patternBase + pattern * 8 + (y & 7));
+                        colors = _vdp.ReadVram((_vdp.Registers[3] << 6) + pattern / 8);
                     }
-
-                    if (xPos >= TMS9918A.NumResHorizontal)
-                    {
-                        continue;
-                    }
-
-                    vdp.Screen[xPos, vdp.VCounter] = screenColor;
+                    color = (bits & (0x80 >> (x & 7))) != 0 ? colors >> 4 : colors & 15;
                 }
             }
+            _vdp.Screen[x, y] = _colors[color == 0 ? backdrop : color];
         }
+    }
 
-        private void SetMode2IllegalSprites(byte sprite)
+    public void RenderSpritesMode2()
+    {
+        Array.Clear(_spritePixels);
+        var zoom = _vdp.IsZommed ? 2 : 1;
+        var size = _vdp.Is8x16 ? 16 : 8;
+        var count = 0;
+        var table = _vdp.SpriteAttributeTableBase;
+        var lastSprite = 31;
+
+        for (var sprite = 0; sprite < 32; sprite++)
         {
-            vdp.SpriteOverFlow = true;
-            vdp.Registers.Status &= 0xE0; // Turn off last 5 bits
-            vdp.Registers.Status |= 31; // Puts last sprite into last 5 bits
-        }
-
-        private void DrawMode2Sprite(ushort address, byte x, byte line, byte color)
-        {
-            var screenColor = oldStyleColors[color];
-            var invert = (byte)7;
-
-            for (var i = 0; i < 8; i++, invert--)
+            var address = table + sprite * 4;
+            var rawY = _vdp.ReadVram(address);
+            if (rawY == 0xD0)
             {
-                var drawLine = vdp.VRam[(ushort)(address + line)];
-                var xPos = x + i;
+                lastSprite = sprite;
+                break;
+            }
+            var row = (_vdp.Scanline - rawY - 1) & 255;
+            if (row >= size * zoom)
+            {
+                continue;
+            }
 
-                // Is this a sprite collision?
-                if (vdp.Screen[xPos, vdp.VCounter] != null)
+            if (++count > 4)
+            {
+                if (!_vdp.SpriteOverFlow)
                 {
-                    vdp.SpriteCollision = true;
+                    _vdp.Registers.Status = (byte)((_vdp.Registers.Status & 0xE0) | sprite);
                 }
 
-                if (!drawLine.HasBit(invert))
+                _vdp.SpriteOverFlow = true;
+                break;
+            }
+            var x = (int)_vdp.ReadVram(address + 1);
+            var pattern = (int)_vdp.ReadVram(address + 2);
+            var attribute = _vdp.ReadVram(address + 3);
+            if ((attribute & 0x80) != 0)
+            {
+                x -= 32;
+            }
+
+            var color = attribute & 15;
+            if (color == 0)
+            {
+                continue;
+            }
+
+            if (size == 16)
+            {
+                pattern &= 0xFC;
+            }
+
+            row /= zoom;
+
+            for (var column = 0; column < size; column++)
+            {
+                // In 16x16 sprites the left 16 rows precede the right 16.
+                var patternAddress = _vdp.SgTable + pattern * 8 + row + (column / 8) * 16;
+                if ((_vdp.ReadVram(patternAddress) & (0x80 >> (column & 7))) == 0)
                 {
                     continue;
                 }
 
-                vdp.Screen[xPos, vdp.VCounter] = screenColor;
-            }
+                for (var repeat = 0; repeat < zoom; repeat++)
+                {
+                    var targetX = x + column * zoom + repeat;
+                    if (targetX < 0 || targetX >= TMS9918A.NumResHorizontal)
+                    {
+                        continue;
+                    }
 
+                    if (_spritePixels[targetX])
+                    {
+                        _vdp.SpriteCollision = true;
+                        continue;
+                    }
+                    _spritePixels[targetX] = true;
+                    _vdp.Screen[targetX, _vdp.Scanline] = _colors[color];
+                }
+            }
+        }
+        if (!_vdp.SpriteOverFlow)
+        {
+            _vdp.Registers.Status = (byte)((_vdp.Registers.Status & 0xE0) | lastSprite);
         }
     }
 }
