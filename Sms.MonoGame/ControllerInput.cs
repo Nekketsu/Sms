@@ -17,8 +17,8 @@ internal sealed class ControllerInput(int? joystick1, int? joystick2)
             Down = first.Down || keys.IsKeyDown(Keys.S),
             Left = first.Left || keys.IsKeyDown(Keys.A),
             Right = first.Right || keys.IsKeyDown(Keys.D),
-            Button1 = first.Button1 || keys.IsKeyDown(Keys.Z),
-            Button2 = first.Button2 || keys.IsKeyDown(Keys.X),
+            Button1 = first.Button1 || keys.IsKeyDown(Keys.J),
+            Button2 = first.Button2 || keys.IsKeyDown(Keys.K),
             Pause = first.Pause || keys.IsKeyDown(Keys.Enter)
         };
         second = second with
