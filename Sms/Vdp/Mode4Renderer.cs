@@ -29,7 +29,7 @@ public sealed class Mode4Renderer(TMS9918A vdp) : IVdpRenderer
         var scrollX = _vdp.LimitHScroll && y < 16 ? 0 : _vdp.LatchedHScroll;
         var tilemapHeight = _vdp.Screen.Height == TMS9918A.NumResVertical ? 224 : 256;
 
-        for (var x = 0; x < TMS9918A.NumResHorizontal; x++)
+        for (var x = 0; x < TMS9918A.NumResHorizontal;)
         {
             var sourceX = (x - scrollX) & 255;
             var scrollY = _vdp.LimitVScroll && x >= 192 ? 0 : _vdp.LatchedVScroll;
@@ -43,14 +43,28 @@ public sealed class Mode4Renderer(TMS9918A vdp) : IVdpRenderer
                 row = 7 - row;
             }
 
-            if ((entry & 0x200) != 0)
+            var length = Math.Min(8 - column, TMS9918A.NumResHorizontal - x);
+            // The right-column scroll lock can split a tile after fine horizontal scrolling.
+            if (_vdp.LimitVScroll && x < 192)
             {
-                column = 7 - column;
+                length = Math.Min(length, 192 - x);
             }
 
-            var color = ReadPatternPixel((entry & 0x1FF) * 32 + row * 4, column);
-            _backgroundPriority[x] = (entry & 0x1000) != 0 && color != 0;
-            _vdp.Screen[x, y] = _vdp.GetPaletteColor(color + ((entry & 0x800) != 0 ? 16 : 0));
+            var rowAddress = (entry & 0x1FF) * 32 + row * 4;
+            var plane0 = _vdp.ReadVram(rowAddress);
+            var plane1 = _vdp.ReadVram(rowAddress + 1);
+            var plane2 = _vdp.ReadVram(rowAddress + 2);
+            var plane3 = _vdp.ReadVram(rowAddress + 3);
+            for (var offset = 0; offset < length; offset++, x++, column++)
+            {
+                var bit = (entry & 0x200) != 0 ? column : 7 - column;
+                var color = ((plane0 >> bit) & 1) |
+                    (((plane1 >> bit) & 1) << 1) |
+                    (((plane2 >> bit) & 1) << 2) |
+                    (((plane3 >> bit) & 1) << 3);
+                _backgroundPriority[x] = (entry & 0x1000) != 0 && color != 0;
+                _vdp.Screen[x, y] = _vdp.GetPaletteColor(color + ((entry & 0x800) != 0 ? 16 : 0));
+            }
         }
     }
 
@@ -100,10 +114,18 @@ public sealed class Mode4Renderer(TMS9918A vdp) : IVdpRenderer
             }
 
             var rowAddress = pattern * 32 + (spriteRow / zoom) * 4;
+            var plane0 = _vdp.ReadVram(rowAddress);
+            var plane1 = _vdp.ReadVram(rowAddress + 1);
+            var plane2 = _vdp.ReadVram(rowAddress + 2);
+            var plane3 = _vdp.ReadVram(rowAddress + 3);
 
             for (var column = 0; column < 8; column++)
             {
-                var color = ReadPatternPixel(rowAddress, column);
+                var bit = 7 - column;
+                var color = ((plane0 >> bit) & 1) |
+                    (((plane1 >> bit) & 1) << 1) |
+                    (((plane2 >> bit) & 1) << 2) |
+                    (((plane3 >> bit) & 1) << 3);
                 if (color == 0)
                 {
                     continue;
@@ -135,14 +157,5 @@ public sealed class Mode4Renderer(TMS9918A vdp) : IVdpRenderer
                 }
             }
         }
-    }
-
-    private int ReadPatternPixel(int rowAddress, int column)
-    {
-        var bit = 7 - column;
-        return ((_vdp.ReadVram(rowAddress) >> bit) & 1) |
-            (((_vdp.ReadVram(rowAddress + 1) >> bit) & 1) << 1) |
-            (((_vdp.ReadVram(rowAddress + 2) >> bit) & 1) << 2) |
-            (((_vdp.ReadVram(rowAddress + 3) >> bit) & 1) << 3);
     }
 }
