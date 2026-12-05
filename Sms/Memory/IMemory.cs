@@ -1,8 +1,7 @@
-﻿namespace Sms
+namespace Sms;
+
+public interface IMemory<TAddress> : IEnumerable<byte>
 {
-    public interface IMemory<TAddress> : IEnumerable<byte>
-    {
-        int Length { get; }
-        byte this[TAddress address] { get; }
-    }
+    int Length { get; }
+    byte this[TAddress address] { get; }
 }

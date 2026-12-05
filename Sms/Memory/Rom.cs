@@ -1,27 +1,15 @@
-﻿using System.Collections;
+using System.Collections;
 
-namespace Sms
+namespace Sms;
+
+public sealed class Rom(byte[] data) : IMemory<ushort>
 {
-    public class Rom : IMemory<ushort>
-    {
-        byte[] data;
+    private readonly byte[] _data = data ?? throw new ArgumentNullException(nameof(data));
 
-        public int Length => data.Length;
-        public byte this[ushort address] => data[address];
+    public int Length => _data.Length;
+    public byte this[ushort address] => _data[address];
 
-        public Rom(byte[] data)
-        {
-            this.data = data;
-        }
+    public IEnumerator<byte> GetEnumerator() => ((IEnumerable<byte>)_data).GetEnumerator();
 
-        public IEnumerator<byte> GetEnumerator()
-        {
-            return (IEnumerator<byte>)data.GetEnumerator();
-        }
-
-        IEnumerator IEnumerable.GetEnumerator()
-        {
-            return GetEnumerator();
-        }
-    }
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }

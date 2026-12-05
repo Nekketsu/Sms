@@ -1,190 +1,174 @@
-﻿namespace Sms.Memory
+namespace Sms.Memory;
+
+/// <summary>Sega/Codemasters cartridge mapping and the console's mirrored 8 KiB RAM.</summary>
+public sealed class SmsMapper : Mapper
 {
-    public class SmsMapper : Mapper
+    private readonly Cartridge _cartridge;
+    private readonly byte[] _workRam = new byte[0x2000];
+    private readonly byte[] _cartridgeRam = new byte[0x8000];
+    private readonly byte[] _pages = [0, 1, 2];
+    private byte _control;
+    private int _bankShift;
+    private bool _codemastersRamEnabled;
+
+    public override int Length => 0x10000;
+    public bool WorkRamEnabled { get; set; } = true;
+    public bool CartridgeEnabled { get; set; } = true;
+
+    /// <summary>True after an SRAM byte changes; reading/exporting SRAM does not acknowledge a save.</summary>
+    public bool SaveRamDirty { get; private set; }
+
+    public SmsMapper(Cartridge cartridge)
     {
-        public override int Length => 0x10000;
+        this._cartridge = cartridge ?? throw new ArgumentNullException(nameof(cartridge));
+        Reset();
+    }
 
-        private readonly Cartridge cartridge;
-
-        private int firstBankPage;
-        private int secondBankPage;
-        private int thirdBankPage;
-
-        private int currentRam;
-        private Ram[] ramBanks;
-        private byte[] internalMemory;
-
-        public SmsMapper(Cartridge cartridge)
+    public void Reset()
+    {
+        Array.Clear(_workRam);
+        _control = 0;
+        _bankShift = 0;
+        _codemastersRamEnabled = false;
+        WorkRamEnabled = CartridgeEnabled = true;
+        _pages[0] = 0;
+        _pages[1] = 1;
+        _pages[2] = _cartridge.IsCodeMasters ? (byte)0 : (byte)2;
+        // The RAM copy is readable; mapper registers themselves are write-only.
+        for (var i = 0; i < 3; i++)
         {
-            this.cartridge = cartridge;
+            _workRam[0x1FFD + i] = _pages[i];
+        }
+    }
 
-            internalMemory = cartridge.Take(3 * MasterSystem.PageLength).ToArray();
+    public byte[] ExportSaveRam() => [.. _cartridgeRam];
 
-            firstBankPage = 0;
-            secondBankPage = 1;
-            thirdBankPage = 2;
+    /// <summary>Call only after the exported SRAM has been successfully persisted.</summary>
+    public void MarkSaveRamSaved() => SaveRamDirty = false;
 
-            currentRam = -1;
-            ramBanks = Enumerable.Repeat(new Ram(0x4000), 2).ToArray();
+    public void ImportSaveRam(ReadOnlySpan<byte> data)
+    {
+        if (data.Length > _cartridgeRam.Length)
+        {
+            throw new ArgumentException("Save data exceeds the cartridge RAM size.", nameof(data));
         }
 
+        Array.Clear(_cartridgeRam);
+        data.CopyTo(_cartridgeRam);
+        SaveRamDirty = false;
+    }
 
-        public override byte this[ushort address]
+    public override byte this[ushort address]
+    {
+        get
         {
-            get
+            if (address >= 0xC000)
             {
-                var addr = address;
-                // Read from mirror 0xDFFC-0XDFFF not the memory map registers
-                if (addr >= 0xFFFC)
+                if (CartridgeEnabled && !_cartridge.IsCodeMasters && (_control & 0x10) != 0)
                 {
-                    addr -= 0x2000;
+                    return _cartridgeRam[address - 0xC000];
                 }
 
-                // The fixed memory address in slot 1
-                else if (!cartridge.IsCodeMasters && addr < 0x400)
-                {
-                    return internalMemory[addr];
-                }
-                // Slot 1
-                else if (addr < 0x4000)
-                {
-                    // Convert address to correct page address
-                    var bankAddress = (ushort)(addr + (firstBankPage * MasterSystem.PageLength));
-                    return cartridge[bankAddress];
-                }
-                // Slot 2
-                else if (addr < 0x8000)
-                {
-                    // Convert address to correct page address
-                    var bankAddress = (ushort)(addr + secondBankPage * MasterSystem.PageLength);
-                    // Remove offset
-                    bankAddress -= 0x4000;
-                    return cartridge[bankAddress];
-                }
-                // Slot 3
-                else if (addr < 0xC000)
-                {
-                    // Is RAM banking mapped in this slot?
-                    if (currentRam > -1)
-                    {
-                        return ramBanks[currentRam][(ushort)(addr - 0x8000)]; // 0x8000 offset
-                    }
-                    else
-                    {
-                        // Convert address to correct page address
-                        var bankAddress = (ushort)(addr + thirdBankPage * MasterSystem.PageLength);
-                        return cartridge[bankAddress];
-                    }
-                }
-
-                return internalMemory[addr];
+                return WorkRamEnabled ? _workRam[address & 0x1FFF] : (byte)0xFF;
             }
-            set
+            if (!CartridgeEnabled)
             {
-                // Handle the codemasters memory mapping
-                if (cartridge.IsCodeMasters)
+                return 0xFF;
+            }
+
+            if (_cartridge.IsCodeMasters)
+            {
+                if (_codemastersRamEnabled && address >= 0xA000)
                 {
-                    if (address == 0x0 || address == 0x4000 || address == 0x8000)
-                    {
-                        DoMemPageCm(address, value);
-                    }
+                    return _cartridgeRam[address - 0xA000];
+                }
+            }
+            else
+            {
+                if (address < 0x400)
+                {
+                    return ReadRom(address);
                 }
 
-                // Cant write to rom
-                if (address < 0x8000)
+                if (address >= 0x8000 && (_control & 8) != 0)
+                {
+                    return _cartridgeRam[((_control & 4) != 0 ? 0x4000 : 0) + address - 0x8000];
+                }
+            }
+            var slot = address / MasterSystem.PageLength;
+            var page = _pages[slot] + _bankShift;
+            return ReadRom(page * MasterSystem.PageLength + (address & 0x3FFF));
+        }
+        set
+        {
+            if (address >= 0xC000)
+            {
+                if (WorkRamEnabled)
+                {
+                    _workRam[address & 0x1FFF] = value;
+                }
+
+                if (!CartridgeEnabled || _cartridge.IsCodeMasters)
                 {
                     return;
                 }
 
-                // Allow writing here if a ram bank is mapped into slot 3
-                else if (address < 0xC000)
+                if ((_control & 0x10) != 0)
                 {
-                    var controlMap = this[0xFFFC];
-                    if (currentRam > -1)
-                    {
-                        ramBanks[currentRam][(ushort)(address - 0x8000)] = value;
-                    }
-                    else
-                    {
-                        // This is ROM so lets return
-                        return;
-                    }
+                    WriteCartridgeRam(address - 0xC000, value);
                 }
 
-                // It looks ok to write to memory
-                this[address] = value;
-
-                // Handle standard memory paging
-                if (address >= 0xFFFC)
+                if (address == 0xFFFC)
                 {
-                    if (!cartridge.IsCodeMasters)
+                    _control = value;
+                }
+                else if (address >= 0xFFFD)
+                {
+                    _pages[address - 0xFFFD] = value;
+                    // This feature is latched on a bank write on the 512 KiB Sega mapper.
+                    _bankShift = _cartridge.Length == 0x80000 ? ((-(_control & 3) * 8) & 31) : 0;
+                }
+                return;
+            }
+            if (!CartridgeEnabled)
+            {
+                return;
+            }
+
+            if (_cartridge.IsCodeMasters)
+            {
+                if (_codemastersRamEnabled && address >= 0xA000)
+                {
+                    WriteCartridgeRam(address - 0xA000, value);
+                }
+                else
+                {
+                    var slot = address / MasterSystem.PageLength;
+                    if (slot == 1)
                     {
-                        DoMemPage(address, value);
+                        _codemastersRamEnabled = (value & 0x80) != 0;
                     }
-                }
 
-                // Handle mirroring
-                if (address >= 0xC000 && address < 0xDFFC)
-                {
-                    internalMemory[(ushort)(address + 0x2000)] = value;
-                }
-                if (address >= 0xE000)
-                {
-                    internalMemory[(ushort)(address - 0x2000)] = value;
+                    _pages[slot] = slot == 1 ? (byte)(value & 0x7F) : value;
                 }
             }
-        }
-
-        private void DoMemPage(ushort address, byte data)
-        {
-            var page = (byte)(cartridge.IsOneMegCartridge ? data & 0x3F : data & 0x1F);
-
-            switch (address)
+            else if (address >= 0x8000 && (_control & 8) != 0)
             {
-                case 0xFFC:
-                    // Check for slot 2 RAM banking
-                    if (data.HasBit(3))
-                    {
-                        // Which of the two RAM banks are we swapping int?
-                        currentRam = data.HasBit(2) ? 1 : 0;
-                    }
-                    else
-                    {
-                        currentRam = -1;
-                    }
-                    break;
-
-                case 0xFFFD:
-                    firstBankPage = page;
-                    break;
-                case 0xFFFE:
-                    secondBankPage = page;
-                    break;
-                case 0xFFFF:
-                    // Only allow ROM banking in slot 2 if RAM is not mapped there!
-                    if (!this[0xFFFC].HasBit(3))
-                    {
-                        thirdBankPage = page;
-                    }
-                    break;
-            }
-        }
-
-        private void DoMemPageCm(ushort address, byte data)
-        {
-            byte page = (byte)(cartridge.IsOneMegCartridge ? data & 0x3F : data & 0x1F);
-            switch (address)
-            {
-                case 0x0:
-                    firstBankPage = page;
-                    break;
-                case 0x4000:
-                    secondBankPage = page;
-                    break;
-                case 0x8000:
-                    thirdBankPage = page;
-                    break;
+                WriteCartridgeRam(((_control & 4) != 0 ? 0x4000 : 0) + address - 0x8000, value);
             }
         }
     }
+
+    private void WriteCartridgeRam(int address, byte value)
+    {
+        if (_cartridgeRam[address] == value)
+        {
+            return;
+        }
+
+        _cartridgeRam[address] = value;
+        SaveRamDirty = true;
+    }
+
+    private byte ReadRom(int address) => _cartridge[(uint)(address % _cartridge.Length)];
 }
