@@ -1,17 +1,15 @@
-﻿namespace Sms.Cpu.Instructions
+namespace Sms.Cpu.Instructions;
+
+public class ED_Instruction(Z80 z80) : Instruction(z80)
 {
-    public class ED_Instruction : Instruction
+    private uint _cycles;
+    public override uint Cycles => _cycles;
+    public override byte[] OpCodes { get; } = [0xED];
+
+    protected override void InnerExecute(byte opCode)
     {
-        public override uint Cycles => 0;
-        public override byte[] OpCodes { get; } = { 0xED };
+        var nextOpCode = Z80.Memory[Z80.Registers.PC];
 
-        public ED_Instruction(Z80 z80) : base(z80) { }
-
-        protected override void InnerExecute(byte opCode)
-        {
-            var nextOpCode = Z80.Memory[Z80.Registers.PC];
-
-            Z80.ExecuteEdOpCodebyte(nextOpCode);
-        }
+        _cycles = Z80.ExecuteEdOpCodebyte(nextOpCode);
     }
 }

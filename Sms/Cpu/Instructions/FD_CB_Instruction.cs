@@ -1,20 +1,16 @@
-﻿namespace Sms.Cpu.Instructions
+namespace Sms.Cpu.Instructions;
+
+public class FD_CB_Instruction(Z80 z80) : FdInstruction(z80)
 {
-    public class FD_CB_Instruction : FdInstruction
+    private uint _cycles;
+    public override uint Cycles => _cycles;
+    public override byte[] OpCodes { get; } = [0xCB];
+
+    protected override void InnerExecute(byte opCode)
     {
-        public override uint Cycles => 0;
-        public override byte[] OpCodes { get; } = { 0xCB };
+        Z80.Registers.PC++; // var d = Z80.Memory[Z80.Registers.PC++];
+        var nextOpCode = Z80.Memory[Z80.Registers.PC];
 
-        public FD_CB_Instruction(Z80 z80) : base(z80) { }
-
-        protected override void InnerExecute(byte opCode)
-        {
-            Z80.Registers.R = (byte)((Z80.Registers.R + 127) % 128);
-
-            Z80.Registers.PC++; // var d = Z80.Memory[Z80.Registers.PC++];
-            var nextOpCode = Z80.Memory[Z80.Registers.PC];
-
-            Z80.ExecuteFdCbOpCodebyte(nextOpCode);
-        }
+        _cycles = Z80.ExecuteFdCbOpCodebyte(nextOpCode);
     }
 }

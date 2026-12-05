@@ -1,55 +1,55 @@
-﻿namespace Sms.Cpu.Instructions.CallAndReturn
+namespace Sms.Cpu.Instructions.CallAndReturn;
+
+public class RST_p : Instruction
 {
-    public class RST_p : Instruction
+    public override uint Cycles => 11;
+    public override byte[] OpCodes { get; }
+
+    public RST_p(Z80 z80) : base(z80)
     {
-        public override uint Cycles => 11;
-        public override byte[] OpCodes { get; }
+        var opCodeBase = (byte)0b11000111;
+        var ccValues = Enumerable.Range(0, 8);
 
-        public RST_p(Z80 z80) : base(z80)
+        OpCodes = [.. ccValues.Select(t => (byte)(opCodeBase | (t << 3)))];
+    }
+
+    protected override void InnerExecute(byte opCode)
+    {
+        var t = (opCode & 0b00111000) >> 3;
+        var p = (byte)(t switch
         {
-            var opCodeBase = (byte)0b11000111;
-            var ccValues = Enumerable.Range(0, 8);
+            0b000 => 0x00,
+            0b001 => 0x08,
+            0b010 => 0x10,
+            0b011 => 0x18,
+            0b100 => 0x20,
+            0b101 => 0x28,
+            0b110 => 0x30,
+            0b111 => 0x38,
+            _ => throw new NotImplementedException()
+        });
 
-            OpCodes = ccValues.Select(t => (byte)(opCodeBase | (t << 3))).ToArray();
-        }
+        Z80.Alu.PushWordOnStack(Z80.Registers.PC);
+        Z80.Registers.PC = p;
+        Z80.State.WZ = Z80.Registers.PC;
+    }
 
-        protected override void InnerExecute(byte opCode)
+    public override string ToString(byte opCode)
+    {
+        var t = (opCode & 0b00111000) >> 3;
+        var p = (byte)(t switch
         {
-            var t = (opCode & 0b00111000) >> 3;
-            var p = (byte)(t switch
-            {
-                0b000 => 0x00,
-                0b001 => 0x08,
-                0b010 => 0x10,
-                0b011 => 0x18,
-                0b100 => 0x20,
-                0b101 => 0x28,
-                0b110 => 0x30,
-                0b111 => 0x38,
-                _ => throw new NotImplementedException()
-            });
+            0b000 => 0x00,
+            0b001 => 0x08,
+            0b010 => 0x10,
+            0b011 => 0x18,
+            0b100 => 0x20,
+            0b101 => 0x28,
+            0b110 => 0x30,
+            0b111 => 0x38,
+            _ => throw new NotImplementedException()
+        });
 
-            Z80.Alu.PushWordOnStack(Z80.Registers.PC);
-            Z80.Registers.PC = p;
-        }
-
-        public override string ToString(byte opCode)
-        {
-            var t = (opCode & 0b00111000) >> 3;
-            var p = (byte)(t switch
-            {
-                0b000 => 0x00,
-                0b001 => 0x08,
-                0b010 => 0x10,
-                0b011 => 0x18,
-                0b100 => 0x20,
-                0b101 => 0x28,
-                0b110 => 0x30,
-                0b111 => 0x38,
-                _ => throw new NotImplementedException()
-            });
-
-            return $"rst 0x{p:x}";
-        }
+        return $"rst 0x{p:x}";
     }
 }

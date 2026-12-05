@@ -1,23 +1,23 @@
-﻿namespace Sms.Cpu.Instructions.Load8Bit
+namespace Sms.Cpu.Instructions.Load8Bit;
+
+public class LD_r__IX_d_ : DdInstruction
 {
-    public class LD_r__IX_d_ : DdInstruction
+    public override uint Cycles => 19;
+    public override byte[] OpCodes { get; }
+
+    public LD_r__IX_d_(Z80 z80) : base(z80)
     {
-        public override uint Cycles => 19;
-        public override byte[] OpCodes { get; }
+        var opCodeBase = (byte)0b01000110;
 
-        public LD_r__IX_d_(Z80 z80) : base(z80)
-        {
-            var opCodeBase = (byte)0b01000110;
+        OpCodes = [.. z80.Alu.Registers8Bit.Indices.Select(r => (byte)(opCodeBase | (r << 3)))];
+    }
 
-            OpCodes = z80.Alu.Registers8Bit.Indices.Select(r => (byte)(opCodeBase | (r << 3))).ToArray();
-        }
+    protected override void InnerExecute(byte opCode)
+    {
+        var r = (opCode & 0b00111000) >> 3;
+        var d = (sbyte)Z80.Memory[Z80.Registers.PC++];
 
-        protected override void InnerExecute(byte opCode)
-        {
-            var r = (opCode & 0b00111000) >> 3;
-            var d = (sbyte)Z80.Memory[Z80.Registers.PC++];
-
-            Z80.Alu.Registers8Bit[r] = Z80.Memory[(ushort)(Z80.Registers.IX + d)];
-        }
+        Z80.Alu.Registers8Bit[r] = Z80.Memory[(ushort)(Z80.Registers.IX + d)];
+        Z80.State.WZ = (ushort)(Z80.Registers.IX + d);
     }
 }

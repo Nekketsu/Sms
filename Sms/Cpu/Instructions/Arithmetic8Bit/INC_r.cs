@@ -1,30 +1,29 @@
-﻿namespace Sms.Cpu.Instructions.Arithmetic8Bit
+namespace Sms.Cpu.Instructions.Arithmetic8Bit;
+
+public class INC_r : Instruction
 {
-    public class INC_r : Instruction
+    public override uint Cycles => 4;
+    public override byte[] OpCodes { get; }
+    public INC_r(Z80 z80) : base(z80)
     {
-        public override uint Cycles => 4;
-        public override byte[] OpCodes { get; }
-        public INC_r(Z80 z80) : base(z80)
-        {
-            var opCodeBase = (byte)0b00000100;
+        var opCodeBase = (byte)0b00000100;
 
-            OpCodes = Z80.Alu.Registers8Bit.Indices.Select(r => (byte)(opCodeBase | (r << 3))).ToArray();
-        }
+        OpCodes = [.. Z80.Alu.Registers8Bit.Indices.Select(r => (byte)(opCodeBase | (r << 3)))];
+    }
 
-        protected override void InnerExecute(byte opCode)
-        {
-            var r = (opCode & 0b00111000) >> 3;
-            var value = Z80.Alu.Registers8Bit[r];
+    protected override void InnerExecute(byte opCode)
+    {
+        var r = (opCode & 0b00111000) >> 3;
+        var value = Z80.Alu.Registers8Bit[r];
 
-            Z80.Alu.Registers8Bit[r] = Z80.Alu.Inc(value);
-        }
+        Z80.Alu.Registers8Bit[r] = Z80.Alu.Inc(value);
+    }
 
-        public override string ToString(byte opCode)
-        {
-            var r = (opCode & 0b00111000) >> 3;
-            var register = Z80.Alu.Registers8Bit.Names[r];
+    public override string ToString(byte opCode)
+    {
+        var r = (opCode & 0b00111000) >> 3;
+        var register = Z80.Alu.Registers8Bit.Names[r];
 
-            return $"inc {register}";
-        }
+        return $"inc {register}";
     }
 }

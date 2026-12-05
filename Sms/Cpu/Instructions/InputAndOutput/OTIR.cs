@@ -1,32 +1,31 @@
-﻿namespace Sms.Cpu.Instructions.InputAndOutput
+namespace Sms.Cpu.Instructions.InputAndOutput;
+
+public class OTIR(Z80 z80) : EdInstruction(z80)
 {
-    public class OTIR : EdInstruction
+    private uint _cycles;
+    public override uint Cycles => _cycles;
+    public override byte[] OpCodes { get; } = [0b10110011];
+
+    protected override void InnerExecute(byte opCode)
     {
-        private uint cycles;
-        public override uint Cycles => cycles;
-        public override byte[] OpCodes { get; } = { 0b10110011 };
+        Z80.Alu.Outi();
 
-        public OTIR(Z80 z80) : base(z80) { }
-
-        protected override void InnerExecute(byte opCode)
+        if (Z80.Registers.B != 0)
         {
-            Z80.Alu.Outi();
+            Z80.Registers.PC -= 2;
+            Z80.State.WZ = (ushort)(Z80.Registers.PC + 1);
+            BlockIoRepeat.ApplyFlags(Z80);
 
-            if (Z80.Registers.B != 0)
-            {
-                Z80.Registers.PC -= 2;
-
-                cycles = 21;
-            }
-            else
-            {
-                cycles = 16;
-            }
+            _cycles = 21;
         }
-
-        public override string ToString(byte opCode)
+        else
         {
-            return "otir";
+            _cycles = 16;
         }
+    }
+
+    public override string ToString(byte opCode)
+    {
+        return "otir";
     }
 }

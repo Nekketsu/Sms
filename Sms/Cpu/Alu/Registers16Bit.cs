@@ -1,45 +1,36 @@
-﻿using System.Linq.Expressions;
-using System.Reflection;
+namespace Sms.Cpu;
 
-namespace Sms.Cpu
+public class Registers16Bit
 {
-    public class Registers16Bit
+    public string[] Names { get; } = ["bc", "de", "hl", "sp"];
+    public int[] Indices { get; } = [0b00, 0b01, 0b10, 0b11];
+
+    private readonly Registers _registers;
+
+    public Registers16Bit(Registers registers)
     {
-        public string[] Names { get; } = { "bc", "de", "hl", "sp" };
-        public int[] Indices { get; } = { 0b00, 0b01, 0b10, 0b11 };
+        _registers = registers;
+    }
 
-        Registers registers;
-        Dictionary<int, Expression<Func<Registers, ushort>>> registerPointers;
-
-        public Registers16Bit(Registers registers)
+    public ushort this[int index]
+    {
+        get => index switch
         {
-            this.registers = registers;
-
-            registerPointers = new Dictionary<int, Expression<Func<Registers, ushort>>>
-            {
-                [0b00] = r => r.BC,
-                [0b01] = r => r.DE,
-                [0b10] = r => r.HL,
-                [0b11] = r => r.SP,
-            };
-        }
-
-        public ushort this[int index]
+            0 => _registers.BC,
+            1 => _registers.DE,
+            2 => _registers.HL,
+            3 => _registers.SP,
+            _ => throw new ArgumentOutOfRangeException(nameof(index))
+        };
+        set
         {
-            get
+            switch (index)
             {
-                var expression = (MemberExpression)registerPointers[index].Body;
-                var property = (PropertyInfo)expression.Member;
-
-                return (ushort)property.GetValue(registers);
-            }
-
-            set
-            {
-                var expression = (MemberExpression)registerPointers[index].Body;
-                var property = (PropertyInfo)expression.Member;
-
-                property.SetValue(registers, value);
+                case 0: _registers.BC = value; break;
+                case 1: _registers.DE = value; break;
+                case 2: _registers.HL = value; break;
+                case 3: _registers.SP = value; break;
+                default: throw new ArgumentOutOfRangeException(nameof(index));
             }
         }
     }

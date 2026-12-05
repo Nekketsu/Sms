@@ -1,30 +1,26 @@
-﻿namespace Sms.Cpu.Instructions.ExchangeBlockTransferSearch
+namespace Sms.Cpu.Instructions.ExchangeBlockTransferSearch;
+
+public class LDDR(Z80 z80) : EdInstruction(z80)
 {
-    public class LDDR : EdInstruction
+    private uint _cycles;
+    public override uint Cycles => _cycles; // 21, 16
+    public override byte[] OpCodes { get; } = [0b10111000];
+
+    protected override void InnerExecute(byte opCode)
     {
-        private uint cycles;
-        public override uint Cycles => cycles; // 21, 16
-        public override byte[] OpCodes { get; } = { 0b10111000 };
+        Z80.Alu.Ldd();
 
-        public LDDR(Z80 z80) : base(z80) { }
-
-        protected override void InnerExecute(byte opCode)
+        if (Z80.Registers.BC != 0)
         {
-            Z80.Alu.Ldd();
+            _cycles = 21;
+            Z80.Registers.PC -= 2;
+            Z80.State.WZ = (ushort)(Z80.Registers.PC + 1);
+            Z80.Registers.F = Z80.Registers.F.WithUndocumentedFlags((byte)(Z80.Registers.PC >> 8));
+        }
+        else
+        {
+            _cycles = 16;
 
-            if (Z80.Registers.BC != 0)
-            {
-                cycles = 21;
-                Z80.Registers.PC -= 2;
-            }
-            else
-            {
-                cycles = 16;
-
-                Z80.Registers.F = Z80.Registers.F.SetFlags(Registers.Flags.H, false);
-                Z80.Registers.F = Z80.Registers.F.SetFlags(Registers.Flags.PV, false);
-                Z80.Registers.F = Z80.Registers.F.SetFlags(Registers.Flags.N, false);
-            }
         }
     }
 }

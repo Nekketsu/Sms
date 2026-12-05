@@ -1,27 +1,26 @@
-﻿namespace Sms.Cpu.Instructions.InputAndOutput
+namespace Sms.Cpu.Instructions.InputAndOutput;
+
+public class INDR(Z80 z80) : EdInstruction(z80)
 {
-    public class INDR : EdInstruction
+    private uint _cycles;
+    public override uint Cycles => _cycles;
+    public override byte[] OpCodes { get; } = [0b10111010];
+
+    protected override void InnerExecute(byte opCode)
     {
-        private uint cycles;
-        public override uint Cycles => cycles;
-        public override byte[] OpCodes { get; } = { 0b10111010 };
+        Z80.Alu.Ind();
 
-        public INDR(Z80 z80) : base(z80) { }
-
-        protected override void InnerExecute(byte opCode)
+        if (Z80.Registers.B != 0)
         {
-            Z80.Alu.Ind();
+            Z80.Registers.PC -= 2;
+            Z80.State.WZ = (ushort)(Z80.Registers.PC + 1);
+            BlockIoRepeat.ApplyFlags(Z80);
 
-            if (Z80.Registers.B != 0)
-            {
-                Z80.Registers.PC -= 2;
-
-                cycles = 21;
-            }
-            else
-            {
-                cycles = 16;
-            }
+            _cycles = 21;
+        }
+        else
+        {
+            _cycles = 16;
         }
     }
 }

@@ -1,28 +1,27 @@
-﻿namespace Sms.Cpu
+namespace Sms.Cpu;
+
+public class Ports : IPortMapping
 {
-    public class Ports : IPortMapping
+    public Dictionary<byte, Func<byte>> PortReaders { get; } = [];
+
+    public Dictionary<byte, Action<byte>> PortWriters { get; } = [];
+
+    public void MapPorts(IPortMapping portMapping)
     {
-        public Dictionary<byte, Func<byte>> PortReaders { get; } = new Dictionary<byte, Func<byte>>();
-
-        public Dictionary<byte, Action<byte>> PortWriters { get; } = new Dictionary<byte, Action<byte>>();
-
-        public void MapPorts(IPortMapping portMapping)
+        foreach (var portReader in portMapping.PortReaders)
         {
-            foreach (var portReader in portMapping.PortReaders)
-            {
-                PortReaders.Add(portReader.Key, portReader.Value);
-            }
-
-            foreach (var portWriter in portMapping.PortWriters)
-            {
-                PortWriters.Add(portWriter.Key, portWriter.Value);
-            }
+            PortReaders[portReader.Key] = portReader.Value;
         }
 
-        public byte this[byte port]
+        foreach (var portWriter in portMapping.PortWriters)
         {
-            get => PortReaders[port]();
-            set => PortWriters.GetValueOrDefault(port)?.Invoke(value);
+            PortWriters[portWriter.Key] = portWriter.Value;
         }
+    }
+
+    public byte this[byte port]
+    {
+        get => PortReaders.TryGetValue(port, out var reader) ? reader() : (byte)0xFF;
+        set => PortWriters.GetValueOrDefault(port)?.Invoke(value);
     }
 }

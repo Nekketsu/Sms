@@ -1,20 +1,18 @@
-﻿namespace Sms.Cpu.Instructions.InputAndOutput
+namespace Sms.Cpu.Instructions.InputAndOutput;
+
+public class OUT__C__0(Z80 z80) : EdInstruction(z80)
 {
-    public class OUT__C__0 : EdInstruction
+    public override uint Cycles => 12;
+    public override byte[] OpCodes { get; } = [0b01110001];
+
+    protected override void InnerExecute(byte opCode)
     {
-        public override uint Cycles => 12;
-        public override byte[] OpCodes { get; } = { 0b01110001 };
+        Z80.Ports[Z80.Registers.C] = 0;
+        Z80.State.WZ = (ushort)(Z80.Registers.BC + 1);
+    }
 
-        public OUT__C__0(Z80 z80) : base(z80) { }
-
-        protected override void InnerExecute(byte opCode)
-        {
-            Z80.Ports[Z80.Registers.C] = 0;
-        }
-
-        public override string ToString(byte opCode)
-        {
-            return "out (c), 0";
-        }
+    public override string ToString(byte opCode)
+    {
+        return "out (c), 0";
     }
 }

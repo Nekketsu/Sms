@@ -1,46 +1,38 @@
-﻿using System.Linq.Expressions;
+using System.Linq.Expressions;
 using System.Reflection;
 
-namespace Sms.Cpu
+namespace Sms.Cpu;
+
+public class RegisterCollection<T>
 {
-    public class RegisterCollection<T>
+    public Dictionary<int, string> Names { get; }
+    public int[] Indices { get; }
+
+    private readonly Dictionary<int, (Func<T> Read, Action<T> Write)> _accessors;
+
+    public RegisterCollection(Registers registers, Dictionary<int, Expression<Func<Registers, T>>> registerPointers)
     {
-        public Dictionary<int, string> Names { get; }
-        public int[] Indices { get; }
-
-        Registers registers;
-        Dictionary<int, Expression<Func<Registers, T>>> registerPointers;
-
-        public RegisterCollection(Registers registers, Dictionary<int, Expression<Func<Registers, T>>> registerPointers)
+        Indices = [.. registerPointers.Keys];
+        Names = [];
+        _accessors = [];
+        foreach (var (index, expression) in registerPointers)
         {
-            this.registers = registers;
-            this.registerPointers = new Dictionary<int, Expression<Func<Registers, T>>>(registerPointers);
-
-            Indices = this.registerPointers.Keys
-                .ToArray();
-
-            Names = new Dictionary<int, string>(this.registerPointers
-                .Select(r => KeyValuePair.Create(r.Key, ((PropertyInfo)((MemberExpression)r.Value.Body).Member).Name.ToLower()))
-                .ToArray());
-        }
-
-        public T this[int index]
-        {
-            get
+            if (expression.Body is not MemberExpression { Member: PropertyInfo property }
+                || property.GetMethod is not { } getter
+                || property.SetMethod is not { } setter)
             {
-                var expression = (MemberExpression)registerPointers[index].Body;
-                var property = (PropertyInfo)expression.Member;
-
-                return (T)property.GetValue(registers);
+                throw new ArgumentException("Each register must be a readable and writable property.", nameof(registerPointers));
             }
-
-            set
-            {
-                var expression = (MemberExpression)registerPointers[index].Body;
-                var property = (PropertyInfo)expression.Member;
-
-                property.SetValue(registers, value);
-            }
+            Names[index] = property.Name.ToLowerInvariant();
+            _accessors[index] = (
+                getter.CreateDelegate<Func<T>>(registers),
+                setter.CreateDelegate<Action<T>>(registers));
         }
+    }
+
+    public T this[int index]
+    {
+        get => _accessors[index].Read();
+        set => _accessors[index].Write(value);
     }
 }

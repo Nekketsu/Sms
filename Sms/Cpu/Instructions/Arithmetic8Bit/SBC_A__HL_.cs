@@ -1,17 +1,15 @@
-﻿namespace Sms.Cpu.Instructions.Arithmetic8Bit
+namespace Sms.Cpu.Instructions.Arithmetic8Bit;
+
+public class SBC_A__HL_(Z80 z80) : Instruction(z80)
 {
-    public class SBC_A__HL_ : Instruction
+    public override uint Cycles => 7;
+    public override byte[] OpCodes { get; } = [0b10011110];
+
+    protected override void InnerExecute(byte opCode)
     {
-        public override uint Cycles => 7;
-        public override byte[] OpCodes { get; } = { 0b10011110 };
-        public SBC_A__HL_(Z80 z80) : base(z80) { }
+        var value = Z80.Memory[Z80.Registers.HL];
+        var CY = Z80.Registers.F.HasFlag(Registers.Flags.C);
 
-        protected override void InnerExecute(byte opCode)
-        {
-            var value = Z80.Memory[Z80.Registers.HL];
-            var CY = Z80.Registers.F.HasFlag(Registers.Flags.C);
-
-            Z80.Alu.Sub(value, CY);
-        }
+        Z80.Alu.Sub(value, CY);
     }
 }

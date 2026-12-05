@@ -1,7 +1,5 @@
-﻿namespace Sms.Cpu
+namespace Sms.Cpu;
+
+public abstract class FdInstruction(Z80 z80) : Instruction(z80)
 {
-    public abstract class FdInstruction : Instruction
-    {
-        public FdInstruction(Z80 z80) : base(z80) { }
-    }
 }

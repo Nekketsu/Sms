@@ -1,25 +1,23 @@
-﻿namespace Sms.Cpu.Instructions.Load16Bit
+namespace Sms.Cpu.Instructions.Load16Bit;
+
+public class LD_HL__nn_(Z80 z80) : Instruction(z80)
 {
-    public class LD_HL__nn_ : Instruction
+    public override uint Cycles => 16;
+    public override byte[] OpCodes { get; } = [0b00101010];
+
+    protected override void InnerExecute(byte opCode)
     {
-        public override uint Cycles => 16;
-        public override byte[] OpCodes { get; } = { 0b00101010 };
+        var nn = Z80.Memory.ReadWord(Z80.Registers.PC);
+        Z80.Registers.PC += 2;
 
-        public LD_HL__nn_(Z80 z80) : base(z80) { }
+        Z80.Registers.HL = Z80.Memory.ReadWord(nn);
+        Z80.State.WZ = (ushort)(nn + 1);
+    }
 
-        protected override void InnerExecute(byte opCode)
-        {
-            var nn = Z80.Memory.ReadWord(Z80.Registers.PC);
-            Z80.Registers.PC += 2;
+    public override string ToString(byte opCode)
+    {
+        var nn = Z80.Memory.ReadWord((ushort)(Z80.Registers.PC + 1));
 
-            Z80.Registers.HL = Z80.Memory.ReadWord(nn);
-        }
-
-        public override string ToString(byte opCode)
-        {
-            var nn = Z80.Memory.ReadWord((ushort)(Z80.Registers.PC + 1));
-
-            return $"ld hl, (0x{nn:x})";
-        }
+        return $"ld hl, (0x{nn:x})";
     }
 }

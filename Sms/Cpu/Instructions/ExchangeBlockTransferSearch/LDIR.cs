@@ -1,35 +1,31 @@
-﻿namespace Sms.Cpu.Instructions.ExchangeBlockTransferSearch
+namespace Sms.Cpu.Instructions.ExchangeBlockTransferSearch;
+
+public class LDIR(Z80 z80) : EdInstruction(z80)
 {
-    public class LDIR : EdInstruction
+    private uint _cycles;
+    public override uint Cycles => _cycles; // 21, 16
+    public override byte[] OpCodes { get; } = [0b10110000];
+
+    protected override void InnerExecute(byte opCode)
     {
-        private uint cycles;
-        public override uint Cycles => cycles; // 21, 16
-        public override byte[] OpCodes { get; } = { 0b10110000 };
+        Z80.Alu.Ldi();
 
-        public LDIR(Z80 z80) : base(z80) { }
-
-        protected override void InnerExecute(byte opCode)
+        if (Z80.Registers.BC != 0)
         {
-            Z80.Alu.Ldi();
-
-            if (Z80.Registers.BC != 0)
-            {
-                Z80.Registers.PC -= 2;
-                cycles = 21;
-            }
-            else
-            {
-                cycles = 16;
-
-                Z80.Registers.F = Z80.Registers.F.SetFlags(Registers.Flags.H, false);
-                Z80.Registers.F = Z80.Registers.F.SetFlags(Registers.Flags.PV, Z80.Registers.BC == 0);
-                Z80.Registers.F = Z80.Registers.F.SetFlags(Registers.Flags.N, false);
-            }
+            Z80.Registers.PC -= 2;
+            Z80.State.WZ = (ushort)(Z80.Registers.PC + 1);
+            Z80.Registers.F = Z80.Registers.F.WithUndocumentedFlags((byte)(Z80.Registers.PC >> 8));
+            _cycles = 21;
         }
-
-        public override string ToString(byte opCode)
+        else
         {
-            return "ldir";
+            _cycles = 16;
+
         }
+    }
+
+    public override string ToString(byte opCode)
+    {
+        return "ldir";
     }
 }
