@@ -340,7 +340,7 @@ internal sealed class EmulatorGame : Game
             _font.Draw(_batch, "MASTER SYSTEM", new Vector2(32, 40), new XnaColor(80, 200, 255), 4);
             _font.Draw(_batch, "DROP A .SMS ROM HERE\n\n" +
                 "OR PASS ITS PATH ON THE COMMAND LINE.\n\n" +
-                "P1: ARROWS + Z/X   P2: WASD + G/H\n" +
+                "P1: WASD + Z/X   P2: ARROWS + G/H\n" +
                 "GAMEPADS: D-PAD/STICK + A/B\n" +
                 "ENTER OR START: CONSOLE PAUSE\n\n" +
                 "F5  PAUSE EMULATION\nF6  ADVANCE ONE FRAME\n" +

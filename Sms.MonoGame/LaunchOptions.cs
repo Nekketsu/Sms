@@ -16,7 +16,7 @@ internal sealed record LaunchOptions(
           [--smoke-test frames] [--screenshot image.png]
 
         Drop a .sms file on the window to open or change games.
-        P1: arrows, Z/X. P2: WASD, G/H. Gamepads: D-pad/stick, A/B.
+        P1: WASD, Z/X. P2: arrows, G/H. Gamepads: D-pad/stick, A/B.
         Enter or gamepad Start: console Pause (NMI). R: console Reset button.
         F5: pause emulation. F6: one frame. F9: restart. F11: fullscreen. Esc: exit.
         F1: hide or show the controls bar.

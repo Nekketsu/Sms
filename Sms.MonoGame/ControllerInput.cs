@@ -13,20 +13,20 @@ internal sealed class ControllerInput(int? joystick1, int? joystick2)
         var second = ReadController(PlayerIndex.Two, joystick2);
         first = first with
         {
-            Up = first.Up || keys.IsKeyDown(Keys.Up),
-            Down = first.Down || keys.IsKeyDown(Keys.Down),
-            Left = first.Left || keys.IsKeyDown(Keys.Left),
-            Right = first.Right || keys.IsKeyDown(Keys.Right),
+            Up = first.Up || keys.IsKeyDown(Keys.W),
+            Down = first.Down || keys.IsKeyDown(Keys.S),
+            Left = first.Left || keys.IsKeyDown(Keys.A),
+            Right = first.Right || keys.IsKeyDown(Keys.D),
             Button1 = first.Button1 || keys.IsKeyDown(Keys.Z),
             Button2 = first.Button2 || keys.IsKeyDown(Keys.X),
             Pause = first.Pause || keys.IsKeyDown(Keys.Enter)
         };
         second = second with
         {
-            Up = second.Up || keys.IsKeyDown(Keys.W),
-            Down = second.Down || keys.IsKeyDown(Keys.S),
-            Left = second.Left || keys.IsKeyDown(Keys.A),
-            Right = second.Right || keys.IsKeyDown(Keys.D),
+            Up = second.Up || keys.IsKeyDown(Keys.Up),
+            Down = second.Down || keys.IsKeyDown(Keys.Down),
+            Left = second.Left || keys.IsKeyDown(Keys.Left),
+            Right = second.Right || keys.IsKeyDown(Keys.Right),
             Button1 = second.Button1 || keys.IsKeyDown(Keys.G),
             Button2 = second.Button2 || keys.IsKeyDown(Keys.H)
         };
